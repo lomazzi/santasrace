@@ -11,6 +11,19 @@ Puoi correre da solo, contro il PC oppure contro un altro giocatore in rete. Una
 
 **Gioca subito:** https://lomazzi.github.io/santasrace/
 
+<!-- galleria:inizio -->
+## Galleria
+
+| | |
+|---|---|
+| [![In griglia a SUPERSNOW: Lady contro Berny, tutti e due sulla Cat's Express](docs/immagini/01_partenza_easyrun.jpg)](docs/immagini/01_partenza_easyrun.jpg) | [![Il replay con la telecamera TV radente e la moviola](docs/immagini/02_corsa_easyrun_lady.jpg)](docs/immagini/02_corsa_easyrun_lady.jpg) |
+| In griglia a SUPERSNOW: Lady contro Berny, tutti e due sulla Cat's Express | Il replay con la telecamera TV radente e la moviola |
+| [![La Cat's Express a tutta turbina, all'inseguimento di Berny](docs/immagini/03_corsa_innesto_turbo.jpg)](docs/immagini/03_corsa_innesto_turbo.jpg) | [![La locandina di Santa's Race · Christmas 2026](docs/immagini/04-locandina-santasrace2026.jpg)](docs/immagini/04-locandina-santasrace2026.jpg) |
+| La Cat's Express a tutta turbina, all'inseguimento di Berny | La locandina di Santa's Race · Christmas 2026 |
+| [![Quattro piste da scegliere: EASY RUN, SUPERSNOW, STARBLADE e TRIAL JUMP](docs/immagini/05-piste-santasrace2026.jpg)](docs/immagini/05-piste-santasrace2026.jpg) |   |
+| Quattro piste da scegliere: EASY RUN, SUPERSNOW, STARBLADE e TRIAL JUMP |   |
+<!-- galleria:fine -->
+
 Il gioco usa Babylon.js e la fisica Havok. Non servono framework né compilazione: sono file statici scritti a mano, e il server opzionale è PHP puro.
 
 ---
@@ -70,6 +83,7 @@ asset/<vettura>/            noel_express, cats_express, blitzen_mx: modello .glb
 asset/<pilota>/             lady, berny, redcat: modello .glb con scheletro e animazioni
 asset/musica/               colonna sonora (christmas01.mp3)
 server/                     installatore, server delle sfide, statistiche, frammenti nginx
+docs/                       immagini del README, anteprima social e aggiorna_galleria.ps1
 ```
 
 Alcuni punti da cui partire:

@@ -1,0 +1,7 @@
+# Didascalie della galleria nel README: nome_file = testo
+# Se un'immagine non e' elencata, la didascalia nasce dal suo nome.
+01_partenza_easyrun.jpg = In griglia a SUPERSNOW: Lady contro Berny, tutti e due sulla Cat's Express
+02_corsa_easyrun_lady.jpg = Il replay con la telecamera TV radente e la moviola
+03_corsa_innesto_turbo.jpg = La Cat's Express a tutta turbina, all'inseguimento di Berny
+04-locandina-santasrace2026.jpg = La locandina di Santa's Race · Christmas 2026
+05-piste-santasrace2026.jpg = Quattro piste da scegliere: EASY RUN, SUPERSNOW, STARBLADE e TRIAL JUMP
