@@ -1,0 +1,30 @@
+# Progettato e redatto da Lomazzi Federico 12/2026
+# Licenza PolyForm Noncommercial 1.0.0: vedi il file LICENSE
+[Unit]
+Description=Santa's Race - server delle gare in rete
+After=network.target
+
+[Service]
+ExecStart=@PHP@ /opt/santasrace-rete/ServerRete.php
+Environment=SANTASRACE_PORTA=@PORTA@
+Environment=SANTASRACE_ORIGINI=@ORIGINE@
+Environment=SANTASRACE_STATO=/run/santasrace-rete/stato.json
+RuntimeDirectory=santasrace-rete
+RuntimeDirectoryMode=0755
+UMask=0022
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=192M
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

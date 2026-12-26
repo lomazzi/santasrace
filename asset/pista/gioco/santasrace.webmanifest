@@ -1,0 +1,16 @@
+{
+  "name": "Santa's Race · Christmas 2026",
+  "short_name": "Santa's Race",
+  "description": "Corsa natalizia in slitta con Lady",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1830",
+  "theme_color": "#0b1830",
+  "lang": "it",
+  "icons": [
+    { "src": "icona_santasrace_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icona_santasrace_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

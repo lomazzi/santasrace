@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<!--
+  Progettato e redatto da Lomazzi Federico 12/2026
+  Licenza PolyForm Noncommercial 1.0.0: vedi il file LICENSE
+-->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Santa's Race · Christmas 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Archivo:wght@400;600&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="InterfacciaNatale.css?v=1.11">
+<link rel="manifest" href="santasrace.webmanifest">
+<meta name="theme-color" content="#0b1830">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Santa's Race">
+<link rel="apple-touch-icon" href="icona_santasrace_180.png">
+</head>
+<body class="cinema">
+<canvas id="tela"></canvas>
+<div class="zone" id="zone" aria-hidden="true"><div class="zona freno" id="zFreno"><b>▼</b><span>Freno</span></div><div class="zona gas" id="zGas"><b>▲</b><span>Gas</span></div><p>Inclina il telefono per sterzare</p></div>
+<div class="tabellone">
+  <div class="pannello cartello innevato"><small>Giro</small><b id="giro">-</b></div>
+  <div class="pannello cartello innevato rosso" id="pPosizione" hidden><small>Posizione</small><b id="posizione">-</b></div>
+  <div class="pannello cartello innevato rosso"><small>Tempo giro</small><b id="tempo">0:00.00</b></div>
+  <div class="pannello cartello innevato"><small>Migliore</small><b id="migliore">--:--.--</b></div>
+  <div class="pannello cartello innevato regali" id="pRegali" hidden><small>Regali</small><b id="regali">0,00</b><i id="regaliAvv"></i></div>
+  <div class="pannello cartello innevato"><small>km/h</small><b id="kmh">0</b></div>
+  <div class="pannello cartello innevato rosso" id="pCam"><small>Camera</small><b id="cam">volo</b></div>
+</div>
+<div class="centro" id="centro"></div>
+<div class="avviso cartello innevato" id="avviso" role="status" aria-live="polite" hidden></div>
+<button class="pulito" id="pulito" aria-label="Nascondi o mostra i pannelli" aria-pressed="false">
+  <svg class="aperto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+  <svg class="chiuso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg>
+</button>
+<button class="intero" id="intero" aria-label="Schermo intero" aria-pressed="false" hidden>
+  <svg class="entra" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+  <svg class="esci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+</button>
+<div class="ruota" id="ruota" role="alertdialog" aria-labelledby="ruotaTitolo">
+  <div class="cartello rosso innevato">
+    <div class="telefono" aria-hidden="true"></div>
+    <h2 id="ruotaTitolo">Gira il telefono</h2>
+    <p>Santa's Race si gioca con lo schermo in orizzontale. <span class="prima">Giralo per iniziare.</span><span class="dopo">La corsa è in pausa e riparte appena lo giri.</span></p>
+  </div>
+</div>
+<div class="aiuto cartello innevato" id="aiuto"><div class="righe">W/↑ gas · S/↓ freno e retro · A/D sterzo · C camera (inseguimento, occhi, bordo, TV) · P replay · R rientro · N nuova corsa · M motore · L lucine · in moto: gas da fermo impenna, freno la chiude, in volo gas e freno inclinano avanti e indietro · in gara la cometa lancia pacchi a sorpresa: secondi in meno o in più, turbo, guasto · G impostazioni · H schermo libero · F statistiche · Spazio salta il volo</div>
+  <div><button id="bCam" class="bastoncino">Camera</button><button id="bRientro">Rientro</button><button id="bNuova">Nuova corsa</button><button id="bGrafica">Impostazioni</button><button id="bStat">Statistiche</button><button id="bReplay" class="bastoncino">Replay</button></div>
+</div>
+<aside class="grafica cartello innevato" id="grafica" hidden aria-label="Impostazioni"><div class="scorre">
+  <h2>Vista da dietro</h2>
+  <label>Distanza dal pilota <output id="vDist"></output><input type="range" id="camDist" min="1" max="14" step="0.1"></label>
+  <label>Altezza sopra la testa <output id="vAlt"></output><input type="range" id="camAlt" min="-0.5" max="6" step="0.1"></label>
+  <button id="camPred">Valori predefiniti</button>
+  <h2>Audio</h2>
+  <label class="spunta"><input type="checkbox" id="aMusica"> Colonna sonora</label>
+  <label>Volume massimo della colonna sonora <output id="oMax"></output><input type="range" id="aMax" min="0" max="10" step="1"></label>
+  <label>Volume durante la corsa <output id="oGara"></output><input type="range" id="aGara" min="0" max="10" step="1"></label>
+  <label class="spunta"><input type="checkbox" id="aMotore"> Suono del motore</label>
+  <p class="nota" id="notaAudio"></p>
+  <h2>Comandi</h2>
+  <label>Guida <select id="cModo"><option value="zone">sterzo inclinando, gas e freno toccando lo schermo</option><option value="inclinazione">solo inclinando il telefono</option><option value="tasti">tastiera e pulsanti</option></select></label>
+  <label>Sensibilità dello sterzo (rotazione del telefono) <output id="oSens"></output><input type="range" id="cSens" min="0.5" max="2.5" step="0.05"></label>
+  <label>Sensibilità di gas e freno (inclinazione avanti e indietro) <output id="oSensGas"></output><input type="range" id="cSensGas" min="0.5" max="2.5" step="0.05"></label>
+  <label class="spunta"><input type="checkbox" id="cInverti"> Inverti avanti e indietro</label>
+  <button id="cCalibra">Calibra la posizione neutra</button>
+  <p class="nota" id="notaComandi"></p>
+  <h2>Atmosfera</h2>
+  <div id="atmosfere"><button data-atmosfera="giorno">Giorno</button><button data-atmosfera="tramonto">Tramonto</button><button data-atmosfera="notte">Notte</button></div>
+  <h2>Meteo</h2>
+  <div id="meteoPreset"><button data-meteo="sereno">Sereno</button><button data-meteo="leggera">Neve leggera</button><button data-meteo="nevicata">Nevicata</button><button data-meteo="bufera">Bufera</button><button data-meteo="nebbia">Nebbia</button></div>
+  <div id="meteoVoci"></div>
+  <h2>Qualità grafica</h2>
+  <div id="livelli"></div>
+  <p class="nota" id="notaLivello"></p>
+  <div id="voci"></div>
+  <p class="nota" id="notaGrafica"></p>
+  <button id="chiudiGrafica">Chiudi</button>
+</div></aside>
+<div class="stat cartello" id="stat" hidden></div>
+<div class="marchio cartello rosso innevato" id="marchio" hidden><span class="palo"></span>REPLAY</div>
+<div class="regia cartello rosso" id="regia" hidden aria-label="Controlli replay">
+  <div class="tempo"><input type="range" id="rTempo" min="0" max="1000" value="0" aria-label="Posizione nel replay"><output id="rOra">0:00.0</output></div>
+  <div class="riga">
+    <button id="rIndietro" aria-label="Indietro 5 secondi">−5 s</button>
+    <button id="rGioca" class="bastoncino" aria-label="Riproduci o pausa">Pausa</button>
+    <button id="rAvanti" aria-label="Avanti 5 secondi">+5 s</button>
+    <span id="rVelocita"></span>
+    <button id="rCamera" class="bastoncino">Camera</button>
+    <button id="rEsci">Torna in gara</button>
+  </div>
+</div>
+<div class="touch">
+  <div><button id="tSx" aria-label="Sinistra">◀</button><button id="tDx" aria-label="Destra">▶</button></div>
+  <div><button id="tFreno" aria-label="Freno">▼</button><button id="tGas" aria-label="Gas">▲</button></div>
+</div>
+<div class="indicatore cartello" id="indicatore" aria-hidden="true"><div class="sterzo"><i></i></div><div class="gas"><i></i><b></b></div></div>
+<div class="galleria" id="galleria" hidden>
+  <div class="galleria-testa">
+    <h1>Santa's Race</h1>
+    <p>Scegli la pista</p>
+  </div>
+  <div class="copertine" id="copertine"></div>
+  <p class="galleria-nota" id="galleriaNota">Tocca una copertina per scegliere la pista</p>
+</div>
+<div class="avvio" id="avvio">
+  <div class="cartello rosso innevato"><div class="scorre-avvio">
+    <h1>Santa's Race</h1>
+    <p id="avvioTesto" class="carica">Caricamento della pista…</p>
+    <div class="pista-scelta" id="pistaScelta">
+      <img id="pistaMini" alt="">
+      <div><small>Pista</small><b id="pistaNome">-</b></div>
+      <button id="bCambiaPista" disabled>Cambia pista</button>
+    </div>
+    <div class="scelte">
+      <fieldset class="scelta" id="sceltaPilota" disabled>
+        <legend>Pilota</legend>
+        <button class="voce" data-pilota="lady" aria-pressed="false"><b>Lady</b><small>bracco pointer · composta</small></button>
+        <button class="voce" data-pilota="berny" aria-pressed="false"><b>Berny</b><small>san bernardo · controbilancia</small></button>
+        <button class="voce" data-pilota="redcat" aria-pressed="false"><b>Redcat</b><small>gattone rosso · motociclista</small></button>
+      </fieldset>
+      <fieldset class="scelta" id="sceltaVettura" disabled>
+        <legend>Vettura</legend>
+        <button class="voce" data-vettura="noel" aria-pressed="false"><b>Noel Express</b><small>elica · 175 km/h · stabile</small></button>
+        <button class="voce" data-vettura="cats" aria-pressed="false"><b>Cat's Express</b><small>turbina oltre 100 · 220 km/h · drift</small></button>
+        <button class="voce" data-vettura="blitzen" aria-pressed="false"><b>Blitzen MX</b><small>moto da neve · 160 km/h · impennate</small></button>
+      </fieldset>
+      <fieldset class="scelta avversario" id="sceltaAvversario" disabled>
+        <legend>Avversario</legend>
+        <div class="interruttore">
+          <button class="voce" data-avversario="no" aria-pressed="true"><b>Nessuno</b><small>corsa in solitaria</small></button>
+          <button class="voce" data-avversario="pc" aria-pressed="false"><b>Contro il PC</b><small>guida automatica</small></button>
+          <button class="voce" data-avversario="rete" aria-pressed="false"><b>Un giocatore</b><small>sfida in rete</small></button>
+        </div>
+        <div class="dettagli" id="dettagliAvversario" hidden>
+          <div class="riga"><span>Pilota</span><div class="chip" id="avvPilota"></div></div>
+          <div class="riga"><span>Vettura</span><div class="chip" id="avvVettura"></div></div>
+          <div class="riga"><span>Livello</span><div class="chip" id="avvLivello"></div></div>
+          <div class="riga"><span>Giri</span><div class="chip" id="avvGiri"></div></div>
+          <div class="riga"><span>Cometa</span><div class="chip" id="avvCometa"></div></div>
+        </div>
+        <div class="dettagli rete" id="dettagliRete" hidden>
+          <div class="riga nome-rete"><span>Il tuo nome in gara</span><div class="chip"><b id="mioNome">…</b><button type="button" id="bNuovoNome">Altro nome</button></div></div>
+          <div class="elenco-rete" id="elencoRete"></div>
+          <p class="nota-rete" id="notaRete">Collegamento alle sfide…</p>
+        </div>
+      </fieldset>
+    </div>
+    <button class="grande" id="bInizia" disabled>Inizia la corsa</button>
+    <div class="opzioni">
+      <label id="opzInclina" hidden><input type="checkbox" id="vInclina"> Sterza inclinando il telefono</label>
+      <label><input type="checkbox" id="vMusica"> Colonna sonora</label>
+      <label><input type="checkbox" id="vSfide"> Accetta sfide da altri giocatori</label>
+    </div>
+  </div></div>
+</div>
+<div class="invito" id="invito" hidden role="alertdialog" aria-labelledby="invitoTitolo">
+  <div class="cartello innevato">
+    <p id="invitoTitolo"><b id="invitoNome"></b> vuole gareggiare con te</p>
+    <small id="invitoDettagli"></small>
+    <div class="invito-azioni"><button class="grande" type="button" id="bAccetta">Accetta · <span id="invitoSecondi">5</span></button><button type="button" id="bRifiuta">No grazie</button></div>
+    <i class="invito-barra" id="invitoBarra"></i>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.36.0/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs-loaders@9.36.0/babylonjs.loaders.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babylonjs/havok@1.3.14/lib/umd/HavokPhysics_umd.js"></script>
+<script src="../../noel_express/NoelExpress.js?v=1.4"></script>
+<script src="../../noel_express/SuonoNoelExpress.js?v=1.4"></script>
+<script src="../../cats_express/CatsExpress.js?v=1.1"></script>
+<script src="../../cats_express/SuonoCatsExpress.js?v=1.1"></script>
+<script src="../../blitzen_mx/BlitzenMX.js?v=1.0"></script>
+<script src="../../blitzen_mx/SuonoBlitzenMX.js?v=1.0"></script>
+<script src="../../lady/PilotaLady.js?v=1.5"></script>
+<script src="../../berny/PilotaBerny.js?v=1.2"></script>
+<script src="../../redcat/PilotaRedcat.js?v=1.1"></script>
+<script src="QualitaGrafica.js"></script>
+<script src="PistaSantasRace.js"></script>
+<script src="GuidaHavok.js"></script>
+<script src="CamereGara.js"></script>
+<script src="ReplayGara.js"></script>
+<script src="PaesaggioNatale.js"></script>
+<script src="EffettiGara.js"></script>
+<script src="MeteoNatale.js"></script>
+<script src="ColonnaSonora.js"></script>
+<script src="ComandiInclinazione.js"></script>
+<script src="IntroNatale.js"></script>
+<script src="GuidaAutomatica.js"></script>
+<script src="FestaTraguardo.js?v=1.0"></script>
+<script src="CometaRegali.js?v=1.1"></script>
+<script src="ReteGara.js?v=1.0"></script>
+<script src="../../sito.js"></script>
+<script>
+{
+  const URL_HAVOK_WASM = 'https://cdn.jsdelivr.net/npm/@babylonjs/havok@1.3.14/lib/umd/HavokPhysics.wasm';
+  const $ = id => document.getElementById(id);
+  const tela = $('tela');
+  const qualita = new QualitaGrafica();
+  const stato = { gas: false, freno: false, sx: false, dx: false, inCorsa: false };
+  const dita = { gas: new Set(), freno: new Set() };
+  function liberaZone() {
+    // rilascio forzato delle zone di tocco (cambio di modo, replay, rotazione)
+    for (const k in dita) { dita[k].clear(); stato[k] = false; }
+    document.querySelectorAll('.zona.attiva').forEach(z => z.classList.remove('attiva'));
+  }
+  let motoreGrafico, scena, sole, cielo, paesaggio, effetti, meteo, slitta, pilota, pista, guida, camere, concorrente, suono, replay, modoPrimaReplay = 'inseguimento';
+  const VETTURE = {
+    noel: { nome: 'Noel Express', classe: () => window.NoelExpress, cartella: '../../noel_express/', file: 'noel_express.glb?v=1.4', suono: () => window.SuonoNoelExpress },
+    cats: { nome: "Cat's Express", classe: () => window.CatsExpress, cartella: '../../cats_express/', file: 'cats_express.glb?v=1.0', suono: () => window.SuonoCatsExpress },
+    blitzen: { nome: 'Blitzen MX', classe: () => window.BlitzenMX, cartella: '../../blitzen_mx/', file: 'blitzen_mx.glb?v=1.0', suono: () => window.SuonoBlitzenMX, velocitaMassima: 44, assistito: true }
+  };
+  const PILOTI = {
+    lady: { nome: 'Lady', classe: () => window.PilotaLady, cartella: '../../lady/', file: 'lady.glb?v=1.5' },
+    berny: { nome: 'Berny', classe: () => window.PilotaBerny, cartella: '../../berny/', file: 'berny.glb?v=1.2' },
+    redcat: { nome: 'Redcat', classe: () => window.PilotaRedcat, cartella: '../../redcat/', file: 'redcat.glb?v=1.1' }
+  };
+  const PISTE = {
+    easy: { nome: 'EASY RUN', copertina: 'easyrun.jpg', descrizione: 'otto con ponte e galleria', lunghezza: 606, glb: 'pista_v1.1.glb', json: 'pista_v1.1.json', paesaggioGlb: 'paesaggio_v1.1.glb', paesaggioJson: 'paesaggio_v1.1.json', volo: () => VOLO_EMOZIONALE },
+    supersnow: { nome: 'SUPERSNOW', copertina: 'supersnow.jpg', descrizione: 'tornanti e viadotto a 17 m', lunghezza: 769, glb: 'supersnow_v1.0.glb', json: 'supersnow_v1.0.json', paesaggioGlb: 'paesaggio_supersnow_v1.0.glb', paesaggioJson: 'paesaggio_supersnow_v1.0.json', volo: () => pista.dati.voloEmozionale || VOLO_EMOZIONALE },
+    starblade: { nome: 'STARBLADE', copertina: 'starblade.jpg', descrizione: 'serpentina, gola e arco di roccia', lunghezza: 1181, glb: 'starblade_v1.0.glb', json: 'starblade_v1.0.json', paesaggioGlb: 'paesaggio_starblade_v1.0.glb', paesaggioJson: 'paesaggio_starblade_v1.0.json', volo: () => pista.dati.voloEmozionale || VOLO_EMOZIONALE },
+    trialjump: { nome: 'TRIAL JUMP', copertina: 'trialjump.jpg', descrizione: 'ovale veloce con due trampolini', lunghezza: 1240, glb: 'trialjump_v1.0.glb', json: 'trialjump_v1.0.json', paesaggioGlb: 'paesaggio_trialjump_v1.0.glb', paesaggioJson: 'paesaggio_trialjump_v1.0.json', volo: () => pista.dati.voloEmozionale || VOLO_EMOZIONALE }
+  };
+  const LIVELLI = GuidaAutomatica.LIVELLI;
+  const GIRI_GARA = [1, 3, 5];
+  const equipaggio = { vettura: null, pilota: null };
+  let avversario = null, arrivo = { giocatore: false, avversario: false, posizione: 0, confrontati: 0, attesa: false }, ultimaPosizione = 0, tempoVia = 0;
+  let qualitaCollegata = false, volumeMotoriAttuale = 0.9, cambioInCorso = null;
+  const classiSuono = () => [window.SuonoNoelExpress, window.SuonoCatsExpress].filter(Boolean);
+  function sbloccaMotori() {
+    // sblocco dei contesti audio di tutte le vetture (serve un gesto)
+    classiSuono().forEach(c => c.sblocca && c.sblocca());
+  }
+  function volumeMotori(v) {
+    // volume dei motori, ricordato per le vetture caricate dopo
+    volumeMotoriAttuale = v;
+    classiSuono().forEach(c => c.volumeGenerale && c.volumeGenerale(v));
+  }
+  const URL_MUSICA = '../../musica/christmas01.mp3';
+  const TOCCO = matchMedia('(pointer:coarse)').matches;
+  const VOLO_EMOZIONALE = [
+    { t: 0, posizione: [-170, 135, -430], mira: [136, 473, 227], fov: 0.75 },
+    { t: 4.5, posizione: [-120, 105, -330], mira: [0, 20, 0], fov: 0.8 },
+    { t: 8.5, posizione: [-60, 32, -150], mira: [-25, 6, -85], fov: 0.9 },
+    { t: 11.5, posizione: [-30, 16, -75], mira: [-60, 6, -20], fov: 0.95 },
+    { t: 14.5, posizione: [-40, 10, -28], mira: [-67, 8, 0], fov: 0.9 },
+    { t: 17, posizione: [-50, 8, 26], mira: [-67, 9, 0], fov: 0.85 },
+    { t: 20, posizione: [8, 14, 11], mira: [0, 2, 0], fov: 0.95 },
+    { t: 22.5, posizione: [70, 22, 24], mira: [114, 2, -5], fov: 0.9 },
+    { t: 24.5, posizione: [119.4, 10, 12.2], mira: [114.5, 0, -7.2], fov: 0.9 },
+    { t: 27, posizione: [115.565, 1.6, -2.869], mira: [112.502, 3.2, -14.988], fov: 0.9 }
+  ];
+  const leggi = (chiave, base) => { try { return Object.assign({}, base, JSON.parse(localStorage.getItem(chiave) || 'null') || {}); } catch (e) { return Object.assign({}, base); } };
+  const scrivi = (chiave, valore) => { try { localStorage.setItem(chiave, JSON.stringify(valore)); } catch (e) { } };
+  const impAudio = leggi('santasrace.audio', Object.assign({ motore: true }, ColonnaSonora.PREDEFINITI));
+  const sceltaSalvata = leggi('santasrace.equipaggio', { vettura: 'noel', pilota: 'lady', pista: 'easy' });
+  const pistaIndirizzo = new URLSearchParams(location.search).get('pista');
+  const sceltaDiretta = !!PISTE[pistaIndirizzo];
+  if (PISTE[pistaIndirizzo]) sceltaSalvata.pista = pistaIndirizzo;
+  if (!PISTE[sceltaSalvata.pista]) sceltaSalvata.pista = 'easy';
+  let PISTA_SCELTA = PISTE[sceltaSalvata.pista];
+  if (!VETTURE[sceltaSalvata.vettura]) sceltaSalvata.vettura = 'noel';
+  if (!PILOTI[sceltaSalvata.pilota]) sceltaSalvata.pilota = 'lady';
+  const sceltaAvversario = leggi('santasrace.avversario', { attivo: false, pilota: 'berny', vettura: 'cats', livello: 'medio', giri: 3, cometa: true });
+  if (!LIVELLI[sceltaAvversario.livello]) sceltaAvversario.livello = 'medio';
+  if (GIRI_GARA.indexOf(+sceltaAvversario.giri) < 0) sceltaAvversario.giri = 3;
+  const impComandi = leggi('santasrace.comandi', { modo: TOCCO ? 'zone' : 'tasti', sensibilita: 1, sensibilitaGas: 1, inverti: false });
+  if (!impComandi.versione) { if (TOCCO && impComandi.modo === 'inclinazione') impComandi.modo = 'zone'; impComandi.versione = 2; }
+  const musica = new ColonnaSonora({ url: URL_MUSICA, attiva: impAudio.attiva, volumeMassimo: impAudio.volumeMassimo, volumeGara: impAudio.volumeGara });
+  const EVENTI_GESTO = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  function primoGesto(e) {
+    // la colonna sonora parte alla prima azione sul gioco (galleria compresa), se non e' stata spenta
+    if (e.type === 'keydown' && (e.key === 'Escape' || e.repeat)) return;
+    const etichetta = e.target && e.target.closest ? e.target.closest('label') : null;
+    if (etichetta && etichetta.querySelector('#vMusica, #aMusica')) return;
+    EVENTI_GESTO.forEach(ev => removeEventListener(ev, primoGesto, true));
+    if (musica.o.attiva) { musica.sblocca(); musica.modo('massimo'); }
+  }
+  EVENTI_GESTO.forEach(ev => addEventListener(ev, primoGesto, { capture: true, passive: true }));
+  const inclina = new ComandiInclinazione({ sensibilita: impComandi.sensibilita, sensibilitaGas: impComandi.sensibilitaGas, invertiBeccheggio: impComandi.inverti });
+  const contestoAudio = () => {
+    const c = [window.SuonoCatsExpress && SuonoCatsExpress._contesto, window.SuonoNoelExpress && SuonoNoelExpress._contesto, musica._ctx].filter(Boolean);
+    return c.find(x => x.state === 'running') || c[0] || null;
+  };
+  const festa = new FestaTraguardo({ contesto: contestoAudio });
+  let cometa = null;
+  const SITO = Object.assign({ rete: true, statistiche: true }, window.SANTASRACE_SITO || {});
+  const impRete = leggi('santasrace.rete', { accetta: true, nome: '', modo: false });
+  if (!SITO.rete) {
+    impRete.modo = false;
+    document.querySelector('[data-avversario="rete"]').hidden = true;
+    $('vSfide').closest('label').hidden = true;
+  }
+  let notaFissaFino = 0, rete = null, garaRete = null, mioNomeRete = '', invitoAperto = null, sfidaInAttesa = null, attesaLocation = null, permessoAnticipato = null, tInvio = 0, tempiInviati = 0;
+  const intro = new IntroNatale({ immagine: 'locandina_santasrace.webp?v=1.19' });
+  let iniziato = false, tempoFermo = 0, bloccoSchermo = null, motoreFisico = null, generazione = 0, caricando = true, pistaInAttesa = null, ricostruire = false;
+
+  function cifre(id, valore) {
+    // numeri a larghezza fissa: ogni cifra in una casella uguale, il pannello non cambia misura
+    const el = $(id), testo = String(valore);
+    if (el._testo === testo) return;
+    el._testo = testo;
+    el.classList.add('cifre');
+    el.innerHTML = [...testo].map(c => /[0-9\-]/.test(c) ? `<i>${c}</i>` : `<i class="s">${c === ' ' ? '&nbsp;' : c}</i>`).join('');
+  }
+
+  function mostra(testo) {
+    // messaggio grande al centro
+    $('centro').textContent = testo || '';
+  }
+
+  function ambiente() {
+    // luci, nebbia, camera di attesa
+    scena.clearColor = new BABYLON.Color4(0.70, 0.80, 0.93, 1);
+    scena.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+    scena.fogDensity = 0.0032;
+    scena.fogColor = new BABYLON.Color3(0.78, 0.85, 0.95);
+    const attesa = new BABYLON.FreeCamera('attesa', new BABYLON.Vector3(0, 80, -180), scena);
+    attesa.setTarget(BABYLON.Vector3.Zero());
+    cielo = new BABYLON.HemisphericLight('cielo', new BABYLON.Vector3(0, 1, 0), scena);
+    cielo.intensity = 0.75; cielo.groundColor = new BABYLON.Color3(0.55, 0.6, 0.72);
+    sole = new BABYLON.DirectionalLight('sole', new BABYLON.Vector3(-0.45, -1, 0.35), scena);
+    sole.intensity = 1.6;
+  }
+
+  async function avvia() {
+    // motore grafico e fisico creati una sola volta, poi la location scelta
+    motoreGrafico = await QualitaGrafica.creaMotore(tela, qualita);
+    addEventListener('resize', () => motoreGrafico.resize());
+    motoreFisico = await HavokPhysics({ locateFile: () => URL_HAVOK_WASM });
+    nuovaScena();
+    await caricaLocation(generazione);
+  }
+
+  function nuovaScena() {
+    // scena vuota con luci, fisica e ciclo di disegno
+    scena = new BABYLON.Scene(motoreGrafico);
+    ambiente();
+    qualita.avviaCiclo(motoreGrafico, scena);
+    scena.enablePhysics(new BABYLON.Vector3(0, -9.81, 0), new BABYLON.HavokPlugin(true, motoreFisico));
+  }
+
+  async function caricaLocation(gen) {
+    // pista, paesaggio, equipaggio, camere, avversario, presentazione e partenza; gen ferma un caricamento superato
+    caricando = true;
+    $('avvioTesto').textContent = 'Caricamento di ' + PISTA_SCELTA.nome + '…';
+    pista = await PistaSantasRace.carica(scena, './', PISTA_SCELTA.glb, PISTA_SCELTA.json, { bagliore: false });
+    try {
+      paesaggio = await PaesaggioNatale.carica(scena, './', PISTA_SCELTA.paesaggioGlb, PISTA_SCELTA.paesaggioJson, { cielo, sole, atmosfera: atmosferaSalvata() });
+    } catch (e) { console.warn('paesaggio non caricato', e); paesaggio = null; }
+    $('avvioTesto').textContent = 'Arrivano pilota e vettura…';
+    await caricaEquipaggio(sceltaSalvata.vettura, sceltaSalvata.pilota);
+    camere = new CamereGara(scena, slitta, pilota, pista);
+    if (paesaggio) { if (!camere.tv) camere._preparaTV(); paesaggio.liberaVisuali(camere.tv.postazioni, pista); }
+    meteo = new MeteoNatale(scena, { paesaggio, cielo, sole, slitta, valori: meteoSalvato() });
+    costruisciMeteo();
+    vistaDaDietro();
+    concorrente = pista.creaConcorrente(pilota ? pilota.nome : PILOTI[equipaggio.pilota].nome);
+    await collegaDipendenti();
+    correggiAvversario();
+    if (sceltaAvversario.attivo && !garaRete) {
+      $('avvioTesto').textContent = 'Arriva l\'avversario…';
+      try { await caricaAvversario(); } catch (e) { console.error(e); sceltaAvversario.attivo = false; }
+    }
+    scena.onBeforeRenderObservable.add(cruscotto);
+    costruisciPannello();
+    segnaAtmosfera();
+    $('cam').textContent = 'volo';
+    const voloPista = PISTA_SCELTA.volo();
+    const volo = camere.presentazione(voloPista, { sospesa: true, dolce: true });
+    camere.vetrina(true, innerWidth / innerHeight > 1.25 ? 1.15 : 0);
+    pronto();
+    caricando = false;
+    if (pistaInAttesa) { const k = pistaInAttesa; pistaInAttesa = null; cambiaLocation(k); return; }
+    if (attesaLocation) { const f = attesaLocation; attesaLocation = null; f(); }
+    await new Promise(r => { avviaGioco = r; });
+    if (gen !== generazione || garaRete) return;
+    camere.vetrina(false);
+    camere.avviaPresentazione();
+    intro.avvia(voloPista[voloPista.length - 1].t, () => camere.tempoPresentazione);
+    await volo;
+    if (gen !== generazione || garaRete) return;
+    intro.chiudi(true);
+    document.body.classList.remove('cinema');
+    $('cam').textContent = camere.modo;
+    await conto(gen);
+  }
+
+  function smontaLocation() {
+    // ferma la corsa e libera l'intera scena; motore grafico, fisica, pagina e schermo intero restano
+    if (replay && replay.inRiproduzione) esciReplay();
+    intro.chiudi(true, true);
+    [suono, avversario && avversario.suono].forEach(x => { try { x && x.distruggi(); } catch (e) { } });
+    Object.keys(stato).forEach(k => { stato[k] = false; });
+    iniziato = false; avviaGioco = null; tempoFermo = 0; ultimaPosizione = 0;
+    Object.assign(arrivo, { giocatore: false, avversario: false, posizione: 0, confrontati: 0, attesa: false });
+    togliCometa();
+    const vecchia = scena;
+    nuovaScena();
+    vecchia.dispose();
+    pista = paesaggio = slitta = pilota = guida = camere = meteo = concorrente = effetti = replay = suono = null;
+    avversario = null;
+    equipaggio.vettura = equipaggio.pilota = null;
+    qualitaCollegata = false;
+    document.body.classList.remove('in-gioco', 'conto', 'in-replay');
+    document.body.classList.add('cinema');
+    schermoLibero(false);
+    $('regia').hidden = true; $('marchio').hidden = true; $('aiuto').hidden = false;
+    $('pPosizione').hidden = true; $('avviso').hidden = true;
+    $('bNuova').textContent = 'Nuova corsa';
+    mostra('');
+    const card = $('avvio');
+    card.style.display = '';
+    card.classList.remove('via');
+  }
+
+  async function cambiaLocation(chiave) {
+    // nuova location nella stessa pagina: nessun ricaricamento, lo schermo intero resta
+    if (!PISTE[chiave]) return;
+    if (caricando) { pistaInAttesa = chiave; $('galleriaNota').textContent = 'Si parte per ' + PISTE[chiave].nome + ' appena finito il caricamento…'; return; }
+    if (cambioInCorso) await cambioInCorso;
+    generazione++;
+    const gen = generazione;
+    ricostruire = false;
+    sceltaSalvata.pista = chiave;
+    PISTA_SCELTA = PISTE[chiave];
+    scrivi('santasrace.equipaggio', { vettura: equipaggio.vettura || sceltaSalvata.vettura, pilota: equipaggio.pilota || sceltaSalvata.pilota, pista: chiave });
+    try { history.replaceState(null, '', location.pathname + '?pista=' + chiave); } catch (e) { }
+    smontaLocation();
+    costruisciGalleria();
+    $('galleriaNota').textContent = 'Tocca una copertina per scegliere la pista';
+    apriGalleria(false);
+    bloccaScelte(true);
+    try { await caricaLocation(gen); }
+    catch (err) { if (gen === generazione) { $('avvioTesto').textContent = 'Errore: ' + err.message; console.error(err); } }
+  }
+
+  async function prendiNuovi(carica) {
+    // materiali e texture nati durante il caricamento: si liberano quando l'oggetto esce di scena
+    const mPrima = new Set(scena.materials), tPrima = new Set(scena.textures);
+    const oggetto = await carica();
+    if (oggetto) oggetto._risorseCaricate = { materiali: scena.materials.filter(m => !mPrima.has(m)), texture: scena.textures.filter(t => !tPrima.has(t)) };
+    return oggetto;
+  }
+  function libera(oggetto) {
+    // smaltimento degli avanzi lasciati in scena da vettura o pilota distrutti
+    const r = oggetto && oggetto._risorseCaricate;
+    if (!r) return;
+    qualita.dimentica && qualita.dimentica(r.materiali);
+    r.materiali.forEach(m => { if (scena.materials.indexOf(m) >= 0) m.dispose(true, false); });
+    const inUso = new Set();
+    scena.materials.forEach(m => { try { m.getActiveTextures().forEach(t => inUso.add(t)); } catch (e) { } });
+    scena.particleSystems.forEach(p => p.particleTexture && inUso.add(p.particleTexture));
+    // una texture condivisa con l'altra vettura (stessa classe in gara) resta in scena
+    r.texture.forEach(t => { if (scena.textures.indexOf(t) >= 0 && !inUso.has(t)) t.dispose(); });
+  }
+  async function caricaEquipaggio(chiaveV, chiaveP) {
+    // carica solo cio' che cambia: il pilota rimasto risale sulla nuova vettura prima che la vecchia sparisca
+    const cambiaV = chiaveV !== equipaggio.vettura, cambiaP = chiaveP !== equipaggio.pilota;
+    let nuova = slitta;
+    if (cambiaV) {
+      const d = VETTURE[chiaveV];
+      nuova = await prendiNuovi(() => d.classe().carica(scena, d.cartella, d.file, { fumo: true, luciReali: false, bagliore: false, motoreAccesoAllAvvio: false }));
+    }
+    if (cambiaP) {
+      if (pilota) { const vecchio = pilota; pilota.distruggi(); libera(vecchio); pilota = null; }
+      const d = PILOTI[chiaveP];
+      try { pilota = await prendiNuovi(() => d.classe().carica(scena, nuova, d.cartella, d.file)); } catch (e) { console.warn('pilota non caricato', e); pilota = null; }
+    } else if (cambiaV && pilota) pilota.monta(nuova);
+    if (cambiaV && slitta) { const vecchia = slitta; slitta.distruggi(); libera(vecchia); }
+    slitta = nuova;
+    equipaggio.vettura = chiaveV; equipaggio.pilota = chiaveP;
+    scrivi('santasrace.equipaggio', { vettura: chiaveV, pilota: chiaveP, pista: sceltaSalvata.pista });
+    if (concorrente) concorrente.nome = pilota ? pilota.nome : PILOTI[chiaveP].nome;
+  }
+  async function collegaDipendenti() {
+    // fisica, effetti, replay, suono e qualita' agganciati alla vettura corrente
+    guida = new GuidaHavok(scena, slitta);
+    const g = pista.posizioneGriglia(1);
+    guida.riposiziona(g.posizione, g.rotazioneY);
+    effetti = new EffettiGara(scena, guida, slitta, Object.assign({ camere }, slitta.profiloEffetti || {}));
+    replay = new ReplayGara(scena, guida, slitta, { concorrente, particelle: particelleReplay(), altri: avversario ? [avversario] : [] });
+    slitta.alInnesto = attiva => { if (attiva && camere && !camere._presentazione) camere.scossa(0.55); };
+    slitta.alRibaltamento = () => { if (camere) camere.scossa(0.9); avvisa('Impennata troppo alta: la moto è ricaduta!', 2); };
+    slitta.alAtterraggioDuro = perdita => { if (camere) camere.scossa(0.4 + perdita); if (perdita > 0.3) avvisa('Atterraggio storto!', 1.4); };
+    const S = VETTURE[equipaggio.vettura].suono();
+    try { suono = S ? await S.collega(slitta, { hrtf: true }) : null; } catch (e) { suono = null; }
+    volumeMotori(volumeMotoriAttuale);
+    aggiornaQualita();
+  }
+  function aggiornaQualita() {
+    // vetture, piloti e suoni di giocatore e avversario nella gestione della qualita'
+    const a = avversario;
+    const risorse = { sole, pista, paesaggio, effetti, meteo, slitte: [slitta, a && a.slitta].filter(Boolean), piloti: [pilota, a && a.pilota].filter(Boolean), suoni: [suono, a && a.suono].filter(Boolean), particelle: [] };
+    if (qualitaCollegata) qualita.aggiornaRisorse(risorse);
+    else { qualita.collega(scena, risorse); qualitaCollegata = true; }
+    if (a && a.effetti) a.effetti.applicaQualita(qualita.valori);
+    window.__gara = { scena, slitta, pilota, lady: pilota, suono, pista, guida, camere, concorrente, stato, qualita, replay, paesaggio, effetti, meteo, musica, inclina, intro, equipaggio, avversario, arrivo };
+  }
+  function particelleReplay() {
+    // sistemi di particelle che seguono la moviola
+    const a = avversario;
+    return [slitta.fumo, slitta.fiamma && slitta.fiamma.scintille, ...meteo.particelle, ...effetti.particelle, ...(cometa ? cometa.particelle : []), ...(paesaggio && paesaggio.fumo ? [paesaggio.fumo] : []),
+            ...(a ? [a.slitta.fumo, a.slitta.fiamma && a.slitta.fiamma.scintille, ...a.effetti.particelle] : [])].filter(Boolean);
+  }
+  function correggiAvversario() {
+    // l'avversario deve avere un pilota diverso da quello del giocatore; la vettura puo' essere la stessa
+    const pilotiLiberi = Object.keys(PILOTI).filter(k => k !== equipaggio.pilota);
+    if (pilotiLiberi.indexOf(sceltaAvversario.pilota) < 0) sceltaAvversario.pilota = pilotiLiberi[0] || null;
+    if (!VETTURE[sceltaAvversario.vettura]) sceltaAvversario.vettura = equipaggio.vettura;
+    if (!sceltaAvversario.pilota || !sceltaAvversario.vettura) sceltaAvversario.attivo = false;
+  }
+  async function caricaAvversario() {
+    // vettura, pilota, fisica, effetti, suono, giri e guida automatica dell'avversario al posto 2 della griglia
+    const dv = VETTURE[sceltaAvversario.vettura], dp = PILOTI[sceltaAvversario.pilota];
+    const a = { chiaveV: sceltaAvversario.vettura, chiaveP: sceltaAvversario.pilota };
+    a.slitta = await prendiNuovi(() => dv.classe().carica(scena, dv.cartella, dv.file, { fumo: true, luciReali: false, bagliore: false, motoreAccesoAllAvvio: false }));
+    try { a.pilota = await prendiNuovi(() => dp.classe().carica(scena, a.slitta, dp.cartella, dp.file)); } catch (e) { console.warn('pilota avversario non caricato', e); a.pilota = null; }
+    a.nome = a.pilota ? a.pilota.nome : dp.nome;
+    a.guida = new GuidaHavok(scena, a.slitta);
+    const g = pista.posizioneGriglia(2);
+    a.guida.riposiziona(g.posizione, g.rotazioneY);
+    a.effetti = new EffettiGara(scena, a.guida, a.slitta, Object.assign({ camere: null, galleria: false }, a.slitta.profiloEffetti || {}));
+    const S = dv.suono();
+    try { a.suono = S ? await S.collega(a.slitta, { hrtf: true }) : null; } catch (e) { a.suono = null; }
+    volumeMotori(volumeMotoriAttuale);
+    a.concorrente = pista.creaConcorrente(a.nome);
+    a.guida.assistito = !!dv.assistito;
+    a.auto = new GuidaAutomatica(pista, a.guida, a.concorrente, { livello: sceltaAvversario.livello, rivali: [concorrente], velocitaMassima: dv.velocitaMassima || 62 });
+    avversario = a;
+    replay.impostaAltri([a]);
+    replay.o.particelle = particelleReplay();
+    aggiornaQualita();
+  }
+  function scaricaAvversario() {
+    // rimozione completa dell'avversario
+    const a = avversario;
+    if (!a) return;
+    avversario = null;
+    if (replay) { replay.impostaAltri([]); replay.o.particelle = particelleReplay(); }
+    if (a.auto) a.auto.distruggi();
+    if (a.suono) a.suono.distruggi();
+    if (a.effetti) a.effetti.distruggi();
+    if (a.guida) a.guida.distruggi();
+    if (a.pilota) { a.pilota.distruggi(); libera(a.pilota); }
+    if (a.slitta) { a.slitta.distruggi(); libera(a.slitta); }
+    aggiornaQualita();
+  }
+  async function aggiornaAvversario() {
+    // allinea l'avversario in scena alla scelta corrente
+    correggiAvversario();
+    scrivi('santasrace.avversario', sceltaAvversario);
+    const serve = sceltaAvversario.attivo;
+    const uguale = avversario && avversario.chiaveV === sceltaAvversario.vettura && avversario.chiaveP === sceltaAvversario.pilota;
+    if (avversario && (!serve || !uguale)) scaricaAvversario();
+    if (serve && !avversario) {
+      $('avvioTesto').textContent = PILOTI[sceltaAvversario.pilota].nome + ' scende in pista…';
+      await caricaAvversario();
+    }
+    if (avversario) avversario.auto.impostaLivello(sceltaAvversario.livello);
+  }
+  function scollegaDipendenti() {
+    // smontaggio nell'ordine inverso
+    if (suono) { suono.distruggi(); suono = null; }
+    if (replay) { replay.distruggi(); replay = null; }
+    if (effetti) { effetti.distruggi(); effetti = null; }
+    if (guida) { guida.distruggi(); guida = null; }
+  }
+  async function cambiaEquipaggio(chiaveV, chiaveP) {
+    // scelta dalla schermata iniziale: sostituzione a caldo con la vetrina che continua a girare
+    if (iniziato || (chiaveV === equipaggio.vettura && chiaveP === equipaggio.pilota)) return;
+    if (cambioInCorso) await cambioInCorso;
+    let fine;
+    cambioInCorso = new Promise(r => { fine = r; });
+    bloccaScelte(true);
+    $('avvioTesto').textContent = chiaveP !== equipaggio.pilota ? PILOTI[chiaveP].nome + ' sale a bordo…' : 'Arriva la ' + VETTURE[chiaveV].nome + '…';
+    try {
+      const conflitto = avversario && avversario.chiaveP === chiaveP;
+      if (conflitto) scaricaAvversario();
+      scollegaDipendenti();
+      await caricaEquipaggio(chiaveV, chiaveP);
+      camere.cambiaEquipaggio(slitta, pilota);
+      meteo.o.slitta = slitta;
+      await collegaDipendenti();
+      if (avversario) avversario.auto.o.rivali = [concorrente];
+      await aggiornaAvversario();
+    } catch (e) { console.error(e); }
+    bloccaScelte(false);
+    segnaScelte();
+    cambioInCorso = null;
+    fine();
+  }
+  function bloccaScelte(si) {
+    // durante un cambio non si tocca nulla
+    $('bCambiaPista').disabled = si; $('sceltaPilota').disabled = si; $('sceltaVettura').disabled = si; $('sceltaAvversario').disabled = si; $('bInizia').disabled = si;
+  }
+  function segnaScelte() {
+    // pulsanti premuti e frase della griglia
+    document.querySelectorAll('[data-pilota]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pilota === equipaggio.pilota)));
+    document.querySelectorAll('[data-vettura]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vettura === equipaggio.vettura)));
+    segnaAvversario();
+    const nome = pilota ? pilota.nome : PILOTI[equipaggio.pilota].nome;
+    const contro = avversario ? ' contro ' + avversario.nome + ' (' + VETTURE[avversario.chiaveV].nome + ', ' + LIVELLI[sceltaAvversario.livello].nome.toLowerCase() + ', ' + sceltaAvversario.giri + (sceltaAvversario.giri === 1 ? ' giro' : ' giri') + ')' : '';
+    $('avvioTesto').textContent = nome + ' è in griglia a ' + PISTA_SCELTA.nome + ' sulla ' + VETTURE[equipaggio.vettura].nome + contro + '. Pronti?';
+    inviaStatoRete();
+  }
+  function segnaAvversario() {
+    // pulsanti dell'avversario: il pilota del giocatore non e' disponibile, le vetture si' tutte
+    const att = sceltaAvversario.attivo;
+    const voce = impRete.modo ? 'rete' : att ? 'pc' : 'no';
+    document.querySelectorAll('[data-avversario]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.avversario === voce)));
+    const possibile = Object.keys(PILOTI).some(k => k !== equipaggio.pilota);
+    document.querySelector('[data-avversario="pc"]').disabled = !possibile;
+    $('dettagliAvversario').hidden = voce !== 'pc';
+    $('dettagliRete').hidden = voce !== 'rete';
+    const chip = (id, voci, scelto, vietato, attributo) => {
+      $(id).innerHTML = voci.map(([k, testo]) => `<button data-${attributo}="${k}" aria-pressed="${String(k) === String(scelto)}" ${k === vietato ? 'disabled title="già scelto dal giocatore"' : ''}>${testo}</button>`).join('');
+    };
+    chip('avvPilota', Object.keys(PILOTI).map(k => [k, PILOTI[k].nome]), sceltaAvversario.pilota, equipaggio.pilota, 'avv-pilota');
+    chip('avvVettura', Object.keys(VETTURE).map(k => [k, VETTURE[k].nome]), sceltaAvversario.vettura, null, 'avv-vettura');
+    chip('avvLivello', Object.keys(LIVELLI).map(k => [k, LIVELLI[k].nome]), sceltaAvversario.livello, null, 'avv-livello');
+    chip('avvGiri', GIRI_GARA.map(n => [n, String(n)]), sceltaAvversario.giri, null, 'avv-giri');
+    chip('avvCometa', [['si', 'Con i regali'], ['no', 'Senza']], sceltaAvversario.cometa === false ? 'no' : 'si', null, 'avv-cometa');
+  }
+  async function cambiaAvversario(modifica) {
+    // scelta dell'avversario dalla schermata iniziale
+    if (iniziato) return;
+    if (cambioInCorso) await cambioInCorso;
+    let fine;
+    cambioInCorso = new Promise(r => { fine = r; });
+    bloccaScelte(true);
+    try { modifica(); await aggiornaAvversario(); } catch (e) { console.error(e); sceltaAvversario.attivo = false; scaricaAvversario(); }
+    bloccaScelte(false);
+    segnaScelte();
+    cambioInCorso = null;
+    fine();
+  }
+  $('sceltaAvversario').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const d = b.dataset;
+    if (d.avversario) {
+      impRete.modo = d.avversario === 'rete';
+      scrivi('santasrace.rete', impRete);
+      cambiaAvversario(() => { sceltaAvversario.attivo = d.avversario === 'pc'; });
+      if (impRete.modo) aggiornaElenco();
+    }
+    else if (d.avvPilota) cambiaAvversario(() => { sceltaAvversario.pilota = d.avvPilota; });
+    else if (d.avvVettura) cambiaAvversario(() => { sceltaAvversario.vettura = d.avvVettura; });
+    else if (d.avvLivello) cambiaAvversario(() => { sceltaAvversario.livello = d.avvLivello; });
+    else if (d.avvGiri) cambiaAvversario(() => { sceltaAvversario.giri = +d.avvGiri; });
+    else if (d.avvCometa && !iniziato) { sceltaAvversario.cometa = d.avvCometa === 'si'; scrivi('santasrace.avversario', sceltaAvversario); segnaScelte(); }
+  });
+
+  function immagineCopertina(img, file) {
+    // copertina dalla cartella stabile asset/pista/copertine, altrimenti quella del pacchetto
+    img.onerror = () => { img.onerror = null; img.src = 'copertine/' + file; };
+    img.src = '../copertine/' + file;
+  }
+  function costruisciGalleria() {
+    // una copertina per pista, la scelta corrente in evidenza
+    $('copertine').innerHTML = Object.keys(PISTE).map((k, i) => {
+      const d = PISTE[k];
+      return `<button class="copertina" data-pista="${k}" aria-pressed="${k === sceltaSalvata.pista}" style="--ritardo:${i * 90}ms">` +
+        `<span class="quadro"><img alt="${d.nome}" loading="eager"><i class="bollino">${k === sceltaSalvata.pista ? 'pronta' : 'gareggia'}</i></span>` +
+        `<span class="titolo"><b>${d.nome}</b><small>${d.descrizione} · ${d.lunghezza.toLocaleString('it-IT')} m</small></span></button>`;
+    }).join('');
+    $('copertine').querySelectorAll('.copertina').forEach(b => immagineCopertina(b.querySelector('img'), PISTE[b.dataset.pista].copertina));
+    immagineCopertina($('pistaMini'), PISTA_SCELTA.copertina);
+    $('pistaNome').textContent = PISTA_SCELTA.nome;
+  }
+  function apriGalleria(si) {
+    // la galleria copre il cartello dell'equipaggio
+    $('galleria').hidden = !si;
+    document.body.classList.toggle('in-galleria', si);
+    if (si) { const b = $('copertine').querySelector('[aria-pressed=true]') || $('copertine').querySelector('.copertina'); b && b.focus(); }
+    else if (!$('bInizia').disabled) $('bInizia').focus();
+  }
+  function scegliPista(chiave) {
+    // stessa pista gia' pronta: si passa all'equipaggio; altrimenti la location si ricostruisce nella pagina
+    if (!PISTE[chiave] || (iniziato && !ricostruire)) return;
+    if (chiave === sceltaSalvata.pista && !ricostruire && !pistaInAttesa) { apriGalleria(false); return; }
+    if (chiave === sceltaSalvata.pista && pistaInAttesa && caricando) { pistaInAttesa = null; $('galleriaNota').textContent = 'Tocca una copertina per scegliere la pista'; apriGalleria(false); return; }
+    $('copertine').querySelectorAll('.copertina').forEach(b => b.classList.toggle('partenza', b.dataset.pista === chiave));
+    $('galleriaNota').textContent = 'Si parte per ' + PISTE[chiave].nome + '…';
+    setTimeout(() => cambiaLocation(chiave), 300);
+  }
+  $('copertine').addEventListener('click', e => { const b = e.target.closest('.copertina'); if (b && !b.disabled) scegliPista(b.dataset.pista); });
+  $('bCambiaPista').addEventListener('click', () => { if (!iniziato && !cambioInCorso && !caricando) apriGalleria(true); });
+  costruisciGalleria();
+  apriGalleria(!sceltaDiretta);
+
+  let tempoConferma = 0;
+  function nuovaCorsa() {
+    // si torna alla scelta della pista; durante la corsa serve una conferma
+    if (iniziato && performance.now() > tempoConferma) {
+      tempoConferma = performance.now() + 3000;
+      $('bNuova').textContent = 'Confermi?';
+      avvisa('Premi di nuovo «Nuova corsa» (o N) per tornare alla scelta della pista', 3);
+      setTimeout(() => { if (performance.now() >= tempoConferma) $('bNuova').textContent = 'Nuova corsa'; }, 3100);
+      return;
+    }
+    tempoConferma = 0;
+    $('bNuova').textContent = 'Nuova corsa';
+    if (replay && replay.inRiproduzione) esciReplay();
+    if (garaRete) { rete.invia({ t: 'esci' }); fineGaraRete(false); }
+    togliCometa();
+    intro.chiudi(true, true);
+    Object.keys(stato).forEach(k => { stato[k] = false; });
+    if (guida && !guida.inPausa) guida.sospendi();
+    if (avversario && !avversario.guida.inPausa) avversario.guida.sospendi();
+    try { slitta && slitta.spegniMotore(); avversario && avversario.slitta.spegniMotore(); } catch (e) { }
+    mostra('');
+    $('avviso').hidden = true;
+    ricostruire = true;
+    costruisciGalleria();
+    apriGalleria(true);
+  }
+  $('bNuova').addEventListener('click', nuovaCorsa);
+  let tAvviso = null;
+  function avvisa(testo, secondi = 3) {
+    // cartellino temporaneo sotto il tabellone
+    $('avviso').textContent = testo;
+    $('avviso').hidden = false;
+    clearTimeout(tAvviso);
+    tAvviso = setTimeout(() => { $('avviso').hidden = true; }, secondi * 1000);
+  }
+  $('sceltaPilota').addEventListener('click', e => { const b = e.target.closest('[data-pilota]'); if (b) cambiaEquipaggio(equipaggio.vettura, b.dataset.pilota); });
+  $('sceltaVettura').addEventListener('click', e => { const b = e.target.closest('[data-vettura]'); if (b) cambiaEquipaggio(b.dataset.vettura, equipaggio.pilota); });
+
+  let avviaGioco = null;
+  const radice = document.documentElement;
+  const puoIntero = !!(radice.requestFullscreen || radice.webkitRequestFullscreen);
+  const aSchermoIntero = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  async function schermoIntero(entra) {
+    // schermo intero (dentro un clic), orizzontale bloccato sui telefoni, Esc trattenuto per il replay
+    try {
+      if (entra && !aSchermoIntero()) {
+        if (radice.requestFullscreen) await radice.requestFullscreen({ navigationUI: 'hide' });
+        else if (radice.webkitRequestFullscreen) radice.webkitRequestFullscreen();
+      } else if (!entra && aSchermoIntero()) {
+        if (document.exitFullscreen) await document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (e) { }
+    if (entra) {
+      try { if (TOCCO && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) { }
+      try { if (!TOCCO && navigator.keyboard && navigator.keyboard.lock) await navigator.keyboard.lock(['Escape']); } catch (e) { }
+    }
+  }
+  function segnaSchermoIntero() {
+    // icona e classe del corpo
+    const si = aSchermoIntero();
+    document.body.classList.toggle('a-schermo-intero', si);
+    $('intero').setAttribute('aria-pressed', String(si));
+    $('intero').setAttribute('aria-label', si ? 'Esci dallo schermo intero' : 'Schermo intero');
+  }
+  $('intero').hidden = !puoIntero;
+  $('intero').addEventListener('click', e => { e.stopPropagation(); schermoIntero(!aSchermoIntero()); });
+  document.addEventListener('fullscreenchange', segnaSchermoIntero);
+  document.addEventListener('webkitfullscreenchange', segnaSchermoIntero);
+
+  const verticale = matchMedia('(orientation: portrait)');
+  let pausaRotazione = false, guidaSospesaDaRotazione = false;
+  function controllaRotazione() {
+    // telefono in verticale: tutto in pausa finche' non torna in orizzontale
+    const serve = TOCCO && verticale.matches;
+    if (serve === pausaRotazione) return;
+    pausaRotazione = serve;
+    if (!iniziato || !guida) return;
+    if (replay && replay.inRiproduzione) { replay.pausa(serve); return; }
+    if (camere && camere._presentazione) camere._presentazione.sospesa = serve;
+    if (serve) {
+      Object.keys(stato).forEach(k => { if (k !== 'inCorsa') stato[k] = false; });
+      liberaZone();
+      if (!guida.inPausa) { guida.sospendi(); guidaSospesaDaRotazione = true; }
+      if (avversario && !avversario.guida.inPausa) { avversario.guida.sospendi(); avversario.sospesoDaRotazione = true; }
+    } else {
+      if (guidaSospesaDaRotazione) { guida.riprendi(); guidaSospesaDaRotazione = false; }
+      if (avversario && avversario.sospesoDaRotazione) { avversario.guida.riprendi(); avversario.sospesoDaRotazione = false; }
+      if (inclina.attiva) setTimeout(() => inclina.calibra(), 600);
+    }
+  }
+  verticale.addEventListener ? verticale.addEventListener('change', controllaRotazione) : verticale.addListener(controllaRotazione);
+  controllaRotazione();
+  function pronto() {
+    // schermata iniziale pronta: il primo tocco sblocca audio, sensori e schermo intero
+    bloccaScelte(false);
+    segnaScelte();
+    $('vMusica').checked = musica.o.attiva;
+    if (TOCCO && ComandiInclinazione.disponibile()) { $('opzInclina').hidden = false; $('vInclina').checked = impComandi.modo !== 'tasti'; }
+    if ($('galleria').hidden) $('bInizia').focus();
+  }
+  async function inizia() {
+    // gesto dell'utente: tutto cio' che i browser permettono solo dopo un tocco
+    if (iniziato || $('bInizia').disabled || cambioInCorso || !$('galleria').hidden || garaRete) return;
+    await entraInGioco(true);
+    avviaGioco && avviaGioco();
+  }
+  async function entraInGioco(gesto) {
+    // dal cartello alla guida: audio, sensori, schermo intero (solo dentro un gesto), cartello che si chiude
+    if (iniziato) { $('pPosizione').hidden = !avversario; return; }
+    iniziato = true;
+    $('pPosizione').hidden = !avversario;
+    document.body.classList.add('in-gioco');
+    const vuoleInclinare = !$('opzInclina').hidden && $('vInclina').checked;
+    const permessoInclina = vuoleInclinare ? (permessoAnticipato || ComandiInclinazione.permesso()) : null;
+    permessoAnticipato = null;
+    musica.imposta({ attiva: $('vMusica').checked });
+    musica.sblocca();
+    musica.modo('massimo');
+    sbloccaMotori();
+    volumeMotori(impAudio.motore ? 0.9 : 0);
+    salvaAudio();
+    if (gesto) await schermoIntero(true); else schermoIntero(true);
+    if (vuoleInclinare) {
+      const ok = await permessoInclina;
+      impostaModoComandi(ok ? (impComandi.modo === 'inclinazione' ? 'inclinazione' : 'zone') : (TOCCO ? 'zone' : 'tasti'));
+      if (!ok) $('notaComandi').textContent = 'Il telefono non ha dato il permesso di usare il sensore di movimento.';
+    } else if (!$('opzInclina').hidden) impostaModoComandi('tasti');
+    tieniAcceso();
+    $('avvio').classList.add('via');
+    setTimeout(() => { if (iniziato) $('avvio').style.display = 'none'; }, 1000);
+    inviaStatoRete();
+  }
+  async function tieniAcceso() {
+    // lo schermo non si spegne mentre si guida senza toccarlo
+    try { if ('wakeLock' in navigator) bloccoSchermo = await navigator.wakeLock.request('screen'); } catch (e) { }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && iniziato) tieniAcceso(); });
+  $('bInizia').addEventListener('click', inizia);
+
+  async function conto(gen, inRete = null) {
+    // semaforo: il motore parte sul 3
+    const attesa = ms => new Promise(r => setTimeout(r, ms));
+    sbloccaMotori();
+    slitta.accendiMotore();
+    if (avversario && !avversario.remoto) setTimeout(() => avversario && !avversario.remoto && gen === generazione && avversario.slitta.accendiMotore(), 350);
+    if (inclina.attiva) inclina.calibra();
+    document.body.classList.add('conto');
+    for (const n of ['3', '2', '1']) { mostra(n); await attesa(900); if (gen !== generazione || garaRete !== inRete) return; }
+    mostra('VIA!');
+    stato.inCorsa = true;
+    tempoVia = performance.now();
+    concorrente.avvia();
+    if (avversario) { avversario.concorrente.avvia(); if (avversario.auto) avversario.auto.partenza(); }
+    replay.avviaRegistrazione();
+    if (avversario && (inRete ? inRete.cometa : sceltaAvversario.cometa !== false)) creaCometa();
+    contaEvento({ e: 'corsa', modo: inRete ? 'rete' : (avversario ? 'pc' : 'solo'), ruolo: inRete ? inRete.ruolo : '', pista: sceltaSalvata.pista,
+                  vettura: equipaggio.vettura, pilota: equipaggio.pilota, cometa: cometa ? 1 : 0, tocco: TOCCO ? 1 : 0 });
+    await attesa(800);
+    document.body.classList.remove('conto');
+    if (gen !== generazione) return;
+    mostra('');
+  }
+
+  function creaCometa() {
+    // cometa dei regali per la gara contro il PC: orologio e moviola del replay, effetti su entrambe le vetture
+    togliCometa();
+    const a = avversario;
+    cometa = new CometaRegali(scena, pista, {
+      concorrenti: [
+        { chiave: 'giocatore', nome: concorrente.nome, guida, concorrente, giocatore: true },
+        { chiave: 'avversario', nome: a.nome, guida: a.guida, concorrente: a.concorrente, auto: a.auto, remoto: !!a.remoto }
+      ],
+      generatore: !garaRete || garaRete.ruolo === 'host',
+      alLancio: garaRete && garaRete.ruolo === 'host' ? ev => rete.invia({ t: 'cometa', ev }) : null,
+      arbitro: garaRete ? q => rete.invia({ t: 'presa', id: q.id }) : null,
+      orologio: () => replay ? replay.orologio : 0,
+      tempoReplay: () => replay ? replay.tGioco : 0,
+      inReplay: () => !!(replay && replay.inRiproduzione),
+      contesto: contestoAudio,
+      attrazione: { facile: 0.35, medio: 0.6, difficile: 0.85 }[sceltaAvversario.livello] || 0.6,
+      ridotta: qualita.livello === 'basso'
+    });
+    replay.o.particelle = particelleReplay();
+    if (window.__gara) window.__gara.cometa = cometa;
+    $('pRegali').hidden = false;
+    segnaRegali();
+  }
+  function togliCometa() {
+    // fine gara o nuova corsa
+    if (cometa) { cometa.distruggi(); cometa = null; }
+    $('pRegali').hidden = true;
+  }
+  const secondiRegalo = v => Math.abs(v) < 0.005 ? '0,00' : (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2).replace('.', ',');
+  function segnaRegali() {
+    // pannello dei regali: secondi del giocatore e, sotto, quelli dell'avversario
+    if (!cometa) return;
+    const mio = cometa.bonusDi('giocatore'), suo = cometa.bonusDi('avversario');
+    cifre('regali', secondiRegalo(mio));
+    const p = $('pRegali');
+    p.classList.toggle('buono', mio < -0.004);
+    p.classList.toggle('cattivo', mio > 0.004);
+    const testo = avversario.nome + ' ' + secondiRegalo(suo);
+    if ($('regaliAvv').textContent !== testo) $('regaliAvv').textContent = testo;
+  }
+
+  const testoSicuro = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function giriGara() {
+    // giri della gara: quelli di chi ospita nella gara in rete
+    return garaRete ? garaRete.giri : sceltaAvversario.giri;
+  }
+  function inviaStatoRete() {
+    // dove si trova il giocatore e se accetta sfide: il server lo mostra a chi cerca un avversario
+    if (!rete || !rete.collegato || !mioNomeRete) return;
+    const dove = garaRete ? 'rete' : (!iniziato || ricostruire || caricando ? 'cartello' : (avversario ? 'pc' : 'solo'));
+    rete.invia({ t: 'stato', stato: dove, accetta: !!impRete.accetta && !garaRete, pista: sceltaSalvata.pista,
+                 vettura: equipaggio.vettura || sceltaSalvata.vettura, pilota: equipaggio.pilota || sceltaSalvata.pilota,
+                 giri: sceltaAvversario.giri, cometa: sceltaAvversario.cometa !== false });
+  }
+  function aggiornaElenco() {
+    // richiesta dei giocatori disponibili quando l'elenco e' in vista
+    if (!rete || iniziato || !impRete.modo || $('dettagliRete').hidden) return;
+    if (!rete.collegato) { $('elencoRete').innerHTML = ''; $('notaRete').textContent = 'Server delle sfide non raggiungibile: riprovo da solo.'; return; }
+    rete.invia({ t: 'elenco' });
+  }
+  function disegnaElenco(lista) {
+    // un pulsante per giocatore: nome, pista, vettura, cosa sta facendo
+    const stati = { cartello: 'sta scegliendo', solo: 'corre da solo', pc: 'corre contro il PC' };
+    $('elencoRete').innerHTML = lista.map(g => `<button type="button" class="giocatore-rete" data-sfida="${testoSicuro(g.id)}" ${g.occupato || sfidaInAttesa ? 'disabled' : ''}>` +
+      `<b>${testoSicuro(g.nome)}</b><small>${testoSicuro(PISTE[g.pista] ? PISTE[g.pista].nome : g.pista)} · ${testoSicuro(VETTURE[g.vettura] ? VETTURE[g.vettura].nome : '')} · ${stati[g.stato] || ''}</small>` +
+      `<i>${g.occupato ? 'occupato' : 'Sfida'}</i></button>`).join('');
+    if (!sfidaInAttesa && performance.now() > notaFissaFino) $('notaRete').textContent = lista.length ? 'Si corre sulla pista di chi accetta, con i suoi giri e la sua cometa.' : 'Nessuno da sfidare in questo momento. Puoi partire da solo: chi arriva dopo potrà sfidarti.';
+  }
+  function contoSfida() {
+    // attesa della risposta dell'altro giocatore
+    if (!sfidaInAttesa) return;
+    const resto = Math.max(0, Math.ceil((sfidaInAttesa.scade - performance.now()) / 1000));
+    $('notaRete').textContent = 'Sfida inviata a ' + sfidaInAttesa.nome + (resto ? ': risponde entro ' + resto + ' s…' : ': ancora un istante…');
+    setTimeout(contoSfida, 250);
+  }
+  function lineaRete(su) {
+    // collegamento al server: presentazione con il nome salvato, oppure gara in rete interrotta
+    if (su) { rete.invia({ t: 'ciao', nome: impRete.nome || '' }); return; }
+    $('notaRete').textContent = 'Collegamento alle sfide interrotto, riprovo…';
+    sfidaInAttesa = null;
+    chiudiInvito();
+    if (garaRete) { avvisa('Collegamento perso: la gara in rete è finita', 4); fineGaraRete(false); }
+  }
+  function messaggioRete(m) {
+    // messaggi del server
+    const a = avversario;
+    switch (m.t) {
+      case 'benvenuto': case 'nome':
+        mioNomeRete = String(m.nome || '');
+        impRete.nome = mioNomeRete;
+        scrivi('santasrace.rete', impRete);
+        $('mioNome').textContent = mioNomeRete;
+        if (m.t === 'benvenuto') inviaStatoRete();
+        aggiornaElenco();
+        break;
+      case 'elenco': disegnaElenco(Array.isArray(m.giocatori) ? m.giocatori.slice(0, 40) : []); break;
+      case 'sfidaInviata': sfidaInAttesa = { nome: String(m.nome || ''), scade: performance.now() + (Number(m.secondi) || 5) * 1000 }; contoSfida(); break;
+      case 'rifiutata': {
+        sfidaInAttesa = null;
+        const motivi = { no: 'ha detto di no', tempo: 'non ha risposto in tempo', occupato: 'è impegnato in un\'altra sfida', 'non disponibile': 'non è disponibile', uscito: 'è uscito dal gioco' };
+        $('notaRete').textContent = (m.nome || 'Il giocatore') + ' ' + (motivi[m.motivo] || 'non è disponibile') + '.';
+        notaFissaFino = performance.now() + 6000;
+        aggiornaElenco();
+        break;
+      }
+      case 'invito': apriInvito(m); break;
+      case 'invitoChiuso': chiudiInvito(); break;
+      case 'partita': sfidaInAttesa = null; chiudiInvito(); preparaGaraRete(m); break;
+      case 'via': if (garaRete && m.partita === garaRete.partita) avviaGaraRete(); break;
+      case 's': if (a && a.remoto && Array.isArray(m.d) && m.d.length >= 24) a.statoRemoto.aggiungi(m.d, performance.now()); break;
+      case 'giro': if (a && a.remoto && Array.isArray(m.tempi)) a.concorrente.tempi = m.tempi.filter(x => Number.isFinite(x) && x > 0).slice(0, 12); break;
+      case 'cometa': if (cometa && garaRete && garaRete.ruolo === 'ospite') cometa.aggiungiEventi(m.ev); break;
+      case 'preso': if (cometa && garaRete && Number.isInteger(m.id)) cometa.confermaPresa(m.id, m.chi === garaRete.ruolo ? 'giocatore' : 'avversario'); break;
+      case 'abbandono': if (garaRete) fineGaraRete(true); break;
+    }
+  }
+  function apriInvito(m) {
+    // richiesta di un altro giocatore: 5 secondi per accettare, altrimenti e' rifiutata
+    const libero = impRete.accetta && !garaRete && !sfidaInAttesa && !invitoAperto && !caricando && !cambioInCorso;
+    if (!libero) { rete.invia({ t: 'risposta', invito: m.invito, si: false }); return; }
+    const da = m.da || {}, secondi = Math.min(10, Math.max(2, Number(m.secondi) || 5));
+    invitoAperto = { invito: m.invito, scade: performance.now() + secondi * 1000 };
+    $('invitoNome').textContent = da.nome || 'Un giocatore';
+    $('invitoDettagli').textContent = (PILOTI[da.pilota] ? PILOTI[da.pilota].nome : 'Pilota') + ' sulla ' + (VETTURE[da.vettura] ? VETTURE[da.vettura].nome : 'sua vettura') +
+      ' · si corre a ' + PISTA_SCELTA.nome + ', ' + sceltaAvversario.giri + (sceltaAvversario.giri === 1 ? ' giro' : ' giri') + (iniziato ? ' · la tua corsa riparte dalla griglia' : '');
+    $('bAccetta').disabled = $('bRifiuta').disabled = false;
+    const barra = $('invitoBarra');
+    barra.style.animationDuration = secondi + 's';
+    barra.classList.remove('corre'); void barra.offsetWidth; barra.classList.add('corre');
+    $('invito').hidden = false;
+    document.body.classList.add('con-invito');
+    tickInvito();
+  }
+  function tickInvito() {
+    // secondi che restano
+    if (!invitoAperto) return;
+    const resto = invitoAperto.scade - performance.now();
+    $('invitoSecondi').textContent = Math.max(0, Math.ceil(resto / 1000));
+    if (resto <= 0) rispondiInvito(false); else setTimeout(tickInvito, 100);
+  }
+  function rispondiInvito(si) {
+    // risposta al server; accettare e' un gesto: audio e schermo intero si sbloccano qui
+    if (!invitoAperto) return;
+    const inv = invitoAperto;
+    invitoAperto = null;
+    rete.invia({ t: 'risposta', invito: inv.invito, si });
+    $('bAccetta').disabled = $('bRifiuta').disabled = true;
+    if (si) {
+      $('invitoDettagli').textContent = 'Si parte…';
+      sbloccaMotori();
+      musica.sblocca();
+      if (!iniziato && !$('opzInclina').hidden && $('vInclina').checked) permessoAnticipato = ComandiInclinazione.permesso();
+      if (!iniziato) schermoIntero(true);
+    }
+    setTimeout(chiudiInvito, si ? 700 : 0);
+  }
+  function chiudiInvito() {
+    // finestra dell'invito nascosta
+    invitoAperto = null;
+    $('invito').hidden = true;
+    document.body.classList.remove('con-invito');
+  }
+  async function preparaGaraRete(m) {
+    // pista di chi ospita, griglia azzerata, vettura dell'altro in scena; poi si attende il via del server
+    const pistaK = PISTE[m.pista] ? m.pista : sceltaSalvata.pista;
+    const info = { partita: String(m.partita), ruolo: m.ruolo === 'host' ? 'host' : 'ospite', avversario: m.avversario || {}, pista: pistaK,
+                   giri: GIRI_GARA.indexOf(+m.giri) >= 0 ? +m.giri : 3, cometa: m.cometa !== false, pronto: false, avviata: false };
+    garaRete = info;
+    const nome = String(info.avversario.nome || 'l\'avversario');
+    inviaStatoRete();
+    $('avvioTesto').textContent = 'Sfida con ' + nome + ' a ' + PISTE[pistaK].nome + '…';
+    avvisa('Sfida con ' + nome + ' a ' + PISTE[pistaK].nome + ': preparazione…', 60);
+    try {
+      if (replay && replay.inRiproduzione) esciReplay();
+      if (pistaK !== sceltaSalvata.pista || ricostruire || caricando) {
+        await new Promise(fatto => {
+          attesaLocation = fatto;
+          if (caricando) pistaInAttesa = pistaK !== sceltaSalvata.pista ? pistaK : null;
+          else cambiaLocation(pistaK);
+        });
+      }
+      if (garaRete !== info) return;
+      if (cambioInCorso) await cambioInCorso;
+      if (garaRete !== info) return;
+      apriGalleria(false);
+      azzeraPerRete(info);
+      await caricaRemoto(info);
+      if (garaRete !== info) return;
+      await entraInGioco(false);
+      if (avviaGioco) { const f = avviaGioco; avviaGioco = null; f(); }
+      camere.vetrina(false);
+      if (camere._presentazione) { camere._presentazione.sospesa = false; camere.salta(); }
+      document.body.classList.remove('cinema');
+      setTimeout(() => { if (camere) $('cam').textContent = camere.modo; }, 100);
+      info.pronto = true;
+      rete.invia({ t: 'pronto' });
+      avvisa('Tutto pronto: aspettiamo ' + nome + '…', 60);
+    } catch (e) {
+      console.error(e);
+      rete.invia({ t: 'esci' });
+      fineGaraRete(false);
+    }
+  }
+  function azzeraPerRete(info) {
+    // stessa location, corsa ricominciata dalla griglia: niente PC, niente cometa, cronometri e replay a zero
+    intro.chiudi(true, true);
+    Object.keys(stato).forEach(k => { stato[k] = false; });
+    liberaZone();
+    togliCometa();
+    scaricaAvversario();
+    Object.assign(arrivo, { giocatore: false, avversario: false, posizione: 0, confrontati: 0, attesa: false, secondoAlTraguardo: false });
+    tempoFermo = 0; ultimaPosizione = 0; tempiInviati = 0;
+    if (guida.inPausa) guida.riprendi();
+    guidaSospesaDaRotazione = false;
+    const g = pista.posizioneGriglia(info.ruolo === 'host' ? 1 : 2);
+    guida.riposiziona(g.posizione, g.rotazioneY);
+    concorrente = pista.creaConcorrente(pilota ? pilota.nome : PILOTI[equipaggio.pilota].nome);
+    replay.registrando = false;
+    replay.o.concorrente = concorrente;
+    replay._giocatore = null;
+    replay.azzera();
+    mostra('');
+  }
+  async function caricaRemoto(info) {
+    // vettura e pilota dell'altro giocatore: corpo animato che segue i suoi campioni e contro cui si urta
+    const av = info.avversario;
+    const chiaveV = VETTURE[av.vettura] ? av.vettura : 'noel', chiaveP = PILOTI[av.pilota] ? av.pilota : 'lady';
+    const dv = VETTURE[chiaveV], dp = PILOTI[chiaveP];
+    const a = { chiaveV, chiaveP, remoto: true, auto: null };
+    a.slitta = await prendiNuovi(() => dv.classe().carica(scena, dv.cartella, dv.file, { fumo: true, luciReali: false, bagliore: false, motoreAccesoAllAvvio: false }));
+    try { a.pilota = await prendiNuovi(() => dp.classe().carica(scena, a.slitta, dp.cartella, dp.file)); } catch (e) { console.warn('pilota avversario non caricato', e); a.pilota = null; }
+    a.nome = String(av.nome || 'Avversario').slice(0, 40);
+    a.guida = new GuidaHavok(scena, a.slitta);
+    const g = pista.posizioneGriglia(info.ruolo === 'host' ? 2 : 1);
+    a.guida.corpo.position.copyFrom(g.posizione).addInPlace(new BABYLON.Vector3(0, 0.5, 0));
+    a.guida.corpo.rotationQuaternion = BABYLON.Quaternion.FromEulerAngles(0, g.rotazioneY, 0);
+    a.guida.sospendi();
+    a.effetti = new EffettiGara(scena, a.guida, a.slitta, Object.assign({ camere: null, galleria: false }, a.slitta.profiloEffetti || {}));
+    const S = dv.suono();
+    try { a.suono = S ? await S.collega(a.slitta, { hrtf: true }) : null; } catch (e) { a.suono = null; }
+    volumeMotori(volumeMotoriAttuale);
+    a.concorrente = { nome: a.nome, giro: 0, tempi: [], tempoGiro: 0, distanzaTotale: 0, migliore: Infinity, inCorsa: false, avvia() { this.inCorsa = true; } };
+    a.statoRemoto = new StatoRemoto(110);
+    if (garaRete !== info) { a.suono && a.suono.distruggi(); a.effetti.distruggi(); a.guida.distruggi(); a.pilota && a.pilota.distruggi(); a.slitta.distruggi(); return; }
+    avversario = a;
+    replay.impostaAltri([a]);
+    replay.o.particelle = particelleReplay();
+    aggiornaQualita();
+    $('pPosizione').hidden = false;
+  }
+  async function avviaGaraRete() {
+    // via del server: niente volo di presentazione, semaforo per entrambi
+    const info = garaRete;
+    if (!info || info.avviata || !info.pronto) return;
+    info.avviata = true;
+    camere.vetrina(false);
+    if (camere._presentazione) { camere._presentazione.sospesa = false; camere.salta(); }
+    intro.chiudi(true, true);
+    document.body.classList.remove('cinema');
+    $('avvio').style.display = 'none';
+    $('avviso').hidden = true;
+    setTimeout(() => { if (camere) $('cam').textContent = camere.modo; }, 100);
+    inviaStatoRete();
+    await conto(generazione, info);
+  }
+  const FASI_MOTORE = ['spento', 'avviamento', 'acceso'];
+  const quatA = new BABYLON.Quaternion(), quatB = new BABYLON.Quaternion();
+  function reteInGara() {
+    // ogni fotogramma: l'altro ridisegnato dai suoi campioni; 20 volte al secondo il proprio stato, i giri appena chiusi prima dello stato
+    const a = avversario;
+    if (a && a.remoto) applicaRemoto(a);
+    if (!rete || !rete.collegato || !garaRete.pronto) return;
+    if (concorrente.tempi.length !== tempiInviati) {
+      tempiInviati = concorrente.tempi.length;
+      rete.invia({ t: 'giro', tempi: concorrente.tempi.slice(0, 12).map(x => Math.round(x * 1000) / 1000) });
+    }
+    const ora = performance.now();
+    if (ora - tInvio < 50) return;
+    tInvio = ora;
+    const s = slitta, c = guida.corpo, q = c.rotationQuaternion, pr = s.valoriReplay ? s.valoriReplay() : null;
+    const r3 = v => Math.round((+v || 0) * 1000) / 1000, r4 = v => Math.round((+v || 0) * 10000) / 10000;
+    rete.invia({ t: 's', d: [Math.round(ora), r3(c.position.x), r3(c.position.y), r3(c.position.z), r4(q.x), r4(q.y), r4(q.z), r4(q.w),
+      r3(s.giri), r3(s.acceleratore), r3(s.sterzo), r3(s.velocita), s.statoStop ? 1 : 0, Math.max(0, FASI_MOTORE.indexOf(s.fase)),
+      r3(s.radice.position.y), r3(s.radice.rotation.x), pr ? r3(pr[0]) : 0, pr ? r3(pr[1]) : 0,
+      concorrente.giro, r3(concorrente.tempoGiro), Math.round(concorrente.distanzaTotale * 10) / 10, guida.aTerra ? 1 : 0, r3(guida.velocitaAvanti), concorrente.inCorsa ? 1 : 0] });
+  }
+  function applicaRemoto(a) {
+    // stato interpolato (o proiettato in avanti per poco) sulla vettura dell'altro, come fa il replay
+    if (replay && replay.inRiproduzione) return;
+    const x = a.statoRemoto.campione(performance.now());
+    if (!x) return;
+    const A = x.d, B = x.b, k = x.k, mix = n => A[n] + (B[n] - A[n]) * k;
+    const c = a.guida.corpo, s = a.slitta;
+    c.position.set(mix(1), mix(2), mix(3));
+    quatA.set(A[4], A[5], A[6], A[7]); quatB.set(B[4], B[5], B[6], B[7]);
+    BABYLON.Quaternion.SlerpToRef(quatA, quatB, Math.min(1, k), c.rotationQuaternion);
+    s.giri = mix(8); s.acceleratore = mix(9);
+    s.impostaSterzo(mix(10)); s.impostaVelocita(mix(11));
+    const v = k < 0.5 ? A : B;
+    s.impostaStop(v[12] > 0.5);
+    s.fase = FASI_MOTORE[v[13] | 0] || 'acceso';
+    s.radice.position.y = mix(14); s.radice.rotation.x = mix(15);
+    if (s.applicaReplay) s.applicaReplay(mix(16), mix(17));
+    a.guida.aTerra = v[21] > 0.5;
+    a.guida.velocitaAvanti = mix(22);
+    const ultimo = a.statoRemoto.campioni[a.statoRemoto.campioni.length - 1].d, co = a.concorrente;
+    co.giro = ultimo[18]; co.tempoGiro = ultimo[19]; co.distanzaTotale = ultimo[20];
+    if (ultimo[23] > 0.5) co.inCorsa = true;
+    co.migliore = co.tempi.length ? Math.min(...co.tempi) : Infinity;
+  }
+  function fineGaraRete(daAltro) {
+    // l'altro e' uscito o la linea e' caduta: la sua vettura sparisce, si continua da soli
+    const info = garaRete;
+    if (!info) return;
+    garaRete = null;
+    const nome = avversario && avversario.remoto ? avversario.nome : String(info.avversario.nome || 'L\'avversario');
+    if (avversario && avversario.remoto) { togliCometa(); scaricaAvversario(); $('pPosizione').hidden = true; }
+    if (daAltro) avvisa(nome + (arrivo.posizione ? ' ha lasciato la gara' : ' ha lasciato la gara: continui da solo'), 4);
+    if (iniziato && info.pronto && !info.avviata && generazione) { info.avviata = true; avviaCorsaSolitaria(); }
+    inviaStatoRete();
+  }
+  async function avviaCorsaSolitaria() {
+    // sfida saltata prima del via: si parte comunque, da soli
+    camere.vetrina(false);
+    if (camere._presentazione) { camere._presentazione.sospesa = false; camere.salta(); }
+    document.body.classList.remove('cinema');
+    $('avvio').style.display = 'none';
+    await conto(generazione);
+  }
+  $('bNuovoNome').addEventListener('click', () => { if (rete && !garaRete && !sfidaInAttesa) rete.invia({ t: 'nome' }); });
+  $('elencoRete').addEventListener('click', e => {
+    const b = e.target.closest('[data-sfida]');
+    if (!b || b.disabled || !rete || sfidaInAttesa || garaRete || iniziato || cambioInCorso || caricando) return;
+    sbloccaMotori();
+    musica.imposta({ attiva: $('vMusica').checked });
+    musica.sblocca();
+    if (!$('opzInclina').hidden && $('vInclina').checked) permessoAnticipato = ComandiInclinazione.permesso();
+    rete.invia({ t: 'sfida', a: b.dataset.sfida, vettura: equipaggio.vettura, pilota: equipaggio.pilota });
+    sfidaInAttesa = { nome: b.querySelector('b').textContent, scade: performance.now() + 6000 };
+    $('elencoRete').querySelectorAll('button').forEach(x => { x.disabled = true; });
+    contoSfida();
+  });
+  $('vSfide').checked = impRete.accetta !== false;
+  $('vSfide').addEventListener('change', () => { impRete.accetta = $('vSfide').checked; scrivi('santasrace.rete', impRete); inviaStatoRete(); });
+  $('bAccetta').addEventListener('click', () => rispondiInvito(true));
+  $('bRifiuta').addEventListener('click', () => rispondiInvito(false));
+  if (SITO.rete) {
+    rete = new ReteGara({ indirizzo: typeof SITO.rete === 'string' ? SITO.rete : ReteGara.indirizzoPredefinito(), alMessaggio: messaggioRete, allaLinea: lineaRete });
+    rete.connetti();
+  }
+  setInterval(aggiornaElenco, 3000);
+  setInterval(inviaStatoRete, 10000);
+  addEventListener('pagehide', () => { try { if (garaRete) rete.invia({ t: 'esci' }); rete.chiudi(); } catch (e) { } });
+  addEventListener('pageshow', e => { if (e.persisted && rete) { rete._fermo = false; rete.attesa = 2000; rete.connetti(); } });
+  const URL_STATISTICHE = typeof SITO.statistiche === 'string' ? SITO.statistiche : location.pathname.split('/asset/')[0] + '/statistiche/evento.php';
+  function contaEvento(dati) {
+    // statistiche anonime: solo chiavi del gioco, nessun dato del giocatore
+    if (!SITO.statistiche) return;
+    try {
+      const corpo = new Blob([JSON.stringify(dati)], { type: 'text/plain' });
+      if (!navigator.sendBeacon || !navigator.sendBeacon(URL_STATISTICHE, corpo)) fetch(URL_STATISTICHE, { method: 'POST', body: corpo, keepalive: true, credentials: 'omit' }).catch(() => { });
+    } catch (e) { }
+  }
+  contaEvento({ e: 'apertura', tocco: TOCCO ? 1 : 0 });
+  window.__rete = { rete, info: () => garaRete, nome: () => mioNomeRete };
+
+  function rientro() {
+    // riporta la slitta sulla mezzeria piu' vicina, nel verso di marcia
+    if (!guida) return;
+    const pr = pista.progresso(guida.corpo.getAbsolutePosition());
+    guida.riposiziona(pista.linea[pr.indice], Math.atan2(pr.direzione.x, pr.direzione.z));
+  }
+
+  let tStat = 0, tNota = 0;
+  function cruscotto() {
+    // comandi, cronometro, tabellone, statistiche
+    const dt = motoreGrafico.getDeltaTime() / 1000;
+    const inReplay = replay && replay.inRiproduzione;
+    tempoFermo = stato.inCorsa && !inReplay && guida.velocitaKmh() < 2 ? tempoFermo + dt : 0;
+    const fermo = !stato.inCorsa || inReplay || camere._presentazione || !$('grafica').hidden || tempoFermo > 4 || pausaRotazione;
+    musica.modo(fermo ? 'massimo' : 'gara');
+    if (!guida || !slitta) return;
+    $('kmh').parentElement.classList.toggle('turbina', !!slitta.turbinaInnestata);
+    if (pausaRotazione && iniziato && !inReplay) return;
+    tNota += dt;
+    if (tNota > 0.5 && !$('grafica').hidden) { tNota = 0; $('notaAudio').textContent = musica.descrizione(); }
+    if (inReplay) {
+      const r = replay.stato();
+      cifre('giro', r.giro || '-');
+      cifre('tempo', ConcorrenteGara.formatta(r.tempoGiro));
+      cifre('kmh', Math.round(Math.abs(slitta.velocita) * 3.6));
+      if (!trascinando) $('rTempo').value = Math.round(r.frazione * 1000);
+      $('rTempo').style.setProperty('--pct', (r.frazione * 100).toFixed(1) + '%');
+      cifre('rOra', ConcorrenteGara.formatta(r.tempo).replace(/\d$/, '') + ' / ' + ConcorrenteGara.formatta(r.durata).replace(/\d$/, ''));
+      $('rGioca').textContent = r.inPausa ? 'Riproduci' : 'Pausa';
+      const post = camere.modo === 'tv' ? camere.postazioneTV() : null;
+      $('cam').textContent = camere.modo + (post ? ' · ' + post.tipo : '');
+      return;
+    }
+    let sterzo = (stato.dx ? 1 : 0) - (stato.sx ? 1 : 0), gas = stato.gas ? 1 : 0, freno = stato.freno ? 1 : 0;
+    if (inclina.attiva) {
+      const c = inclina.comandi();
+      if (c.valido) {
+        if (!sterzo) sterzo = c.sterzo;
+        if (impComandi.modo === 'inclinazione') { gas = Math.max(gas, c.gas); freno = Math.max(freno, c.freno); }
+      }
+      const ind = $('indicatore').style;
+      ind.setProperty('--s', sterzo.toFixed(3)); ind.setProperty('--g', gas.toFixed(3)); ind.setProperty('--f', freno.toFixed(3));
+    }
+    guida.impostaComandi(stato.inCorsa ? gas : 0, freno, sterzo);
+    concorrente.aggiorna(guida.corpo.getAbsolutePosition(), dt);
+    if (garaRete) reteInGara();
+    const giri = avversario ? giriGara() : 0;
+    cifre('giro', concorrente.inCorsa ? (giri ? Math.min(concorrente.giro, giri) + '/' + giri : concorrente.giro) : '-');
+    if (avversario) gara(dt);
+    segnaRegali();
+    cifre('tempo', ConcorrenteGara.formatta(concorrente.tempoGiro));
+    cifre('migliore', ConcorrenteGara.formatta(concorrente.migliore));
+    cifre('kmh', Math.round(guida.velocitaKmh()));
+    if (guida.corpo.getAbsolutePosition().y < -25) rientro();
+    tStat += dt;
+    if (tStat > 0.5 && !$('stat').hidden) {
+      tStat = 0;
+      const s = qualita.statistiche();
+      const p = paesaggio ? paesaggio.statistiche() : null;
+      $('stat').textContent = `fps ${s.fps}\ndraw call ${s.drawCall}\ntriangoli ${s.triangoli}\nrisoluzione ${s.risoluzione} (${s.scala}%)\nlivello ${s.livello} · ${s.motore}` + (p ? `\npaesaggio ${p.istanze} oggetti` : '') + (meteo ? `\nvento ${meteo.stato().ventoKmh} km/h` : '') + `\nmusica: ${musica.errore || musica.stato}${musica.diretta ? ' (diretta)' : ''}` + (qualita.suggerimento ? `\nconsigliato: ${qualita.suggerimento}` : '');
+    }
+  }
+
+  function gara(dt) {
+    // avversario automatico, posizione, sorpassi e arrivo dopo i giri scelti
+    const a = avversario, N = giriGara();
+    if (a.auto) a.auto.aggiorna(dt);
+    if (!stato.inCorsa) return;
+    if (!arrivo.avversario && a.concorrente.giro > N) {
+      arrivo.avversario = true; if (a.auto) a.auto.arrivato = true;
+      if (cometa) cometa.ferma();
+      if (!arrivo.giocatore) avvisa(a.nome + ' ha tagliato il traguardo per primo!' + (cometa ? ' Ma contano anche i regali…' : ''), 4);
+    }
+    if (!arrivo.giocatore && concorrente.giro > N) {
+      arrivo.giocatore = true;
+      arrivo.secondoAlTraguardo = arrivo.avversario;
+      if (cometa) cometa.ferma();
+    }
+    if (arrivo.giocatore && !arrivo.posizione) {
+      // classifica sul tempo totale corretto dai regali; senza piu' pacchi in pista il tempo dell'altro puo' solo crescere
+      const regali = k => cometa ? cometa.bonusDi(k) : 0;
+      const mio = tempoGara(concorrente, N) + regali('giocatore');
+      const suo = tempoGara(a.concorrente, N) + regali('avversario');
+      if (arrivo.avversario) dichiara(a, N, mio < suo, mio, suo);
+      else if (mio < suo + 0.02) dichiara(a, N, true, mio, null);
+      else if (!arrivo.attesa) {
+        arrivo.attesa = true;
+        mostra('TRAGUARDO');
+        setTimeout(() => { if (!arrivo.posizione) mostra(''); }, 1800);
+        avvisa('Tempo con i regali ' + ConcorrenteGara.formatta(mio) + ' · aspettiamo ' + a.nome + '…', 60);
+      }
+    }
+    confrontaGiri(a, N);
+    const posizione = arrivo.posizione || (arrivo.giocatore ? (ultimaPosizione || 1) : (concorrente.distanzaTotale >= a.concorrente.distanzaTotale ? 1 : 2));
+    cifre('posizione', posizione + '°/2');
+    if (ultimaPosizione && posizione !== ultimaPosizione && !arrivo.giocatore && performance.now() - tempoVia > 4000) {
+      avvisa(posizione === 1 ? 'Hai superato ' + a.nome + '!' : a.nome + ' ti ha superato!', 2.2);
+    }
+    ultimaPosizione = posizione;
+  }
+
+  function tempoGara(c, N) {
+    // giri chiusi della gara piu' il giro in corso se non e' ancora arrivato
+    const fatti = c.tempi.slice(0, N);
+    return fatti.reduce((x, y) => x + y, 0) + (fatti.length < N ? c.tempoGiro : 0);
+  }
+
+  function dichiara(a, N, vince, mio, suo) {
+    // esito della gara: messaggio grande, festa per la vittoria, riepilogo con i regali
+    arrivo.posizione = vince ? 1 : 2;
+    mostra(vince ? 'VITTORIA!' : '2° POSTO');
+    if (vince) festa.festeggia([...document.querySelectorAll('.tabellone .pannello')].filter(e => !e.hidden), true);
+    setTimeout(() => mostra(''), 2600);
+    const grezzo = concorrente.tempi.slice(0, N).reduce((x, y) => x + y, 0);
+    const b = cometa ? cometa.bonusDi('giocatore') : 0;
+    const conRegali = cometa ? ' ' + secondiRegalo(b) + ' s di regali = ' + ConcorrenteGara.formatta(mio) : '';
+    const rimonta = vince && arrivo.secondoAlTraguardo ? ' grazie ai regali!' : '';
+    const altro = suo !== null ? ' · ' + a.nome + ' ' + ConcorrenteGara.formatta(suo) : '';
+    setTimeout(() => avvisa((vince ? 'Hai battuto ' + a.nome + rimonta : a.nome + ' ti ha battuto') + ' · tempo ' + ConcorrenteGara.formatta(grezzo) + conRegali + altro + ' · miglior giro ' + ConcorrenteGara.formatta(concorrente.migliore) + ' · N per una nuova corsa', 9), 2700);
+  }
+
+  function confrontaGiri(a, N) {
+    // ogni giro chiuso da entrambi: se il giocatore e' stato piu' veloce, stelline dal tempo giro e campanelle
+    const limite = Math.min(concorrente.tempi.length, a.concorrente.tempi.length, N);
+    while (arrivo.confrontati < limite) {
+      const k = arrivo.confrontati++;
+      const mio = concorrente.tempi[k], suo = a.concorrente.tempi[k];
+      if (!(mio < suo)) continue;
+      if (k === N - 1 && arrivo.posizione === 1) continue;
+      festa.festeggia($('tempo').parentElement);
+      avvisa('Giro ' + (k + 1) + ': ' + ConcorrenteGara.formatta(mio) + ', ' + (suo - mio).toFixed(2).replace('.', ',') + ' s meglio di ' + a.nome + '!', 3);
+    }
+  }
+
+  let trascinando = false;
+  const VELOCITA_REPLAY = [0.25, 0.5, 1, 2];
+  $('rVelocita').innerHTML = VELOCITA_REPLAY.map(v => `<button data-vel="${v}" aria-pressed="${v === 1}">${String(v).replace('.', ',')}x</button>`).join('');
+  function entraReplay() {
+    // pausa la gara e rivede la registrazione con la camera TV
+    if (!replay || replay.inRiproduzione || !camere || camere._presentazione) return;
+    if (garaRete && !arrivo.giocatore) { avvisa('Nella gara in rete il replay si guarda dopo il traguardo', 2.2); return; }
+    if (!replay.avvia()) { mostra('Nessun replay'); setTimeout(() => mostra(''), 900); return; }
+    Object.keys(stato).forEach(k => { if (k !== 'inCorsa') stato[k] = false; });
+    liberaZone();
+    document.body.classList.add('in-replay');
+    modoPrimaReplay = camere.modo;
+    camere.imposta('tv');
+    volumeMotori(impAudio.motore ? 0.45 : 0);
+    $('regia').hidden = false; $('marchio').hidden = false; $('aiuto').hidden = true;
+    impostaVelocitaReplay(1);
+  }
+  function esciReplay() {
+    // ritorno in gara nell'istante in cui era stata lasciata
+    if (!replay || !replay.inRiproduzione) return;
+    replay.esci();
+    camere.imposta(modoPrimaReplay);
+    $('cam').textContent = camere.modo;
+    volumeMotori(impAudio.motore ? 0.9 : 0);
+    $('regia').hidden = true; $('marchio').hidden = true; $('aiuto').hidden = false;
+    document.body.classList.remove('in-replay');
+  }
+  function impostaVelocitaReplay(v) {
+    // moviola
+    replay.impostaVelocita(v);
+    $('rVelocita').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.vel === v)));
+  }
+  $('rVelocita').addEventListener('click', e => { const b = e.target.closest('button'); if (b) impostaVelocitaReplay(+b.dataset.vel); });
+  $('rGioca').addEventListener('click', () => replay.pausa());
+  $('rIndietro').addEventListener('click', () => replay.salta(-5));
+  $('rAvanti').addEventListener('click', () => replay.salta(5));
+  $('rCamera').addEventListener('click', () => camere.ciclo());
+  $('rEsci').addEventListener('click', esciReplay);
+  $('bReplay').addEventListener('click', entraReplay);
+  $('rTempo').addEventListener('input', () => { trascinando = true; $('rTempo').style.setProperty('--pct', ($('rTempo').value / 10) + '%'); replay.cerca($('rTempo').value / 1000); });
+  $('rTempo').addEventListener('change', () => { trascinando = false; });
+
+  function segnaAudio() {
+    // impostazioni audio nel pannello
+    $('aMusica').checked = musica.o.attiva;
+    $('vMusica').checked = musica.o.attiva;
+    $('aMax').value = Math.round(musica.o.volumeMassimo * 10); $('oMax').textContent = $('aMax').value + '/10';
+    $('aGara').value = Math.round(musica.o.volumeGara * 10); $('oGara').textContent = $('aGara').value + '/10';
+    $('aMotore').checked = impAudio.motore;
+    $('notaAudio').textContent = musica.descrizione();
+  }
+  function salvaAudio() {
+    // memorizza musica e motore
+    Object.assign(impAudio, musica.impostazioni());
+    scrivi('santasrace.audio', impAudio);
+  }
+  $('vMusica').addEventListener('change', () => {
+    // casella del cartello: effetto immediato, come quella delle impostazioni
+    musica.imposta({ attiva: $('vMusica').checked });
+    if ($('vMusica').checked) musica.sblocca();
+    salvaAudio();
+    segnaAudio();
+  });
+  $('aMusica').addEventListener('change', () => { musica.imposta({ attiva: $('aMusica').checked }); if ($('aMusica').checked) musica.sblocca(); salvaAudio(); segnaAudio(); });
+  $('aMax').addEventListener('input', () => { musica.imposta({ volumeMassimo: $('aMax').value / 10 }); salvaAudio(); segnaAudio(); });
+  $('aGara').addEventListener('input', () => { musica.imposta({ volumeGara: $('aGara').value / 10 }); salvaAudio(); segnaAudio(); });
+  $('aMotore').addEventListener('change', () => { impAudio.motore = $('aMotore').checked; volumeMotori(impAudio.motore ? 0.9 : 0); salvaAudio(); });
+  segnaAudio();
+
+  function impostaModoComandi(modo) {
+    // tasti e pulsanti oppure inclinazione del telefono
+    impComandi.modo = modo;
+    if (modo !== 'tasti') { inclina.avvia(); setTimeout(() => inclina.calibra(), 300); } else inclina.ferma();
+    document.body.classList.toggle('inclinazione', modo !== 'tasti');
+    document.body.classList.toggle('pedali', modo === 'zone');
+    if (modo !== 'zone') liberaZone();
+    scrivi('santasrace.comandi', impComandi);
+    segnaComandi();
+  }
+  function segnaComandi() {
+    // comandi nel pannello
+    $('cModo').value = impComandi.modo;
+    const pieni = inclina.angoliPieni();
+    $('cSens').value = impComandi.sensibilita; $('oSens').textContent = (+impComandi.sensibilita).toFixed(2).replace('.', ',') + 'x · pieno a ' + Math.round(pieni.sterzo + inclina.o.zonaMorta) + '°';
+    $('cSensGas').value = impComandi.sensibilitaGas; $('oSensGas').textContent = (+impComandi.sensibilitaGas).toFixed(2).replace('.', ',') + 'x · pieno a ' + Math.round(pieni.gas + inclina.o.zonaMortaGas) + '°';
+    $('cInverti').checked = impComandi.inverti;
+    const disp = ComandiInclinazione.disponibile();
+    $('cModo').querySelectorAll('[value=inclinazione],[value=zone]').forEach(o => { o.disabled = !disp; });
+    if (!disp) $('notaComandi').textContent = 'Questo dispositivo non ha il sensore di movimento: si guida con tastiera o pulsanti.';
+    else if (impComandi.modo === 'zone') $('notaComandi').textContent = 'Ruota il telefono come un volante per sterzare; tieni il dito sulla metà destra dello schermo per accelerare, sulla sinistra per frenare e fare retromarcia. Le due zone si vedono durante il conto alla rovescia.';
+    else if (impComandi.modo === 'inclinazione') $('notaComandi').textContent = 'Tieni il telefono in orizzontale come un volante: ruotalo per sterzare, inclinalo in avanti per accelerare e indietro per frenare.';
+  }
+  $('cModo').addEventListener('change', async () => {
+    let modo = $('cModo').value;
+    if (modo !== 'tasti' && !(await ComandiInclinazione.permesso())) { modo = 'tasti'; $('notaComandi').textContent = 'Permesso al sensore di movimento negato.'; }
+    impostaModoComandi(modo);
+  });
+  $('cSens').addEventListener('input', () => { impComandi.sensibilita = +$('cSens').value; inclina.o.sensibilita = impComandi.sensibilita; scrivi('santasrace.comandi', impComandi); segnaComandi(); });
+  $('cSensGas').addEventListener('input', () => { impComandi.sensibilitaGas = +$('cSensGas').value; inclina.o.sensibilitaGas = impComandi.sensibilitaGas; scrivi('santasrace.comandi', impComandi); segnaComandi(); });
+  $('cInverti').addEventListener('change', () => { impComandi.inverti = $('cInverti').checked; inclina.o.invertiBeccheggio = impComandi.inverti; scrivi('santasrace.comandi', impComandi); });
+  $('cCalibra').addEventListener('click', () => { $('notaComandi').textContent = inclina.calibra() ? 'Posizione neutra memorizzata.' : 'Nessun dato dal sensore: attiva la guida inclinando il telefono.'; });
+  segnaComandi();
+
+  function schermoLibero(attivo) {
+    // nasconde tutti i pannelli; resta solo l'icona nell'angolo
+    const libero = attivo === undefined ? !document.body.classList.contains('libero') : attivo;
+    document.body.classList.toggle('libero', libero);
+    $('pulito').setAttribute('aria-pressed', String(libero));
+  }
+  $('pulito').addEventListener('click', e => { e.stopPropagation(); schermoLibero(); });
+
+  const PREDEFINITI_CAMERA = { distanza: 4.2, altezza: 1.9 };
+  function meteoSalvato() {
+    // valori del meteo salvati nel browser
+    try { return JSON.parse(localStorage.getItem('santasrace.meteo') || 'null') || undefined; } catch (e) { return undefined; }
+  }
+  function costruisciMeteo() {
+    // cursori 0-100% per neve, vento, nebbia, nuvolosita'
+    $('meteoVoci').innerHTML = MeteoNatale.VOCI.map(v => `<label>${v.etichetta} <output id="mo_${v.chiave}"></output><input type="range" min="0" max="100" step="1" data-voce="${v.chiave}"></label>`).join('');
+    segnaMeteo();
+  }
+  function segnaMeteo() {
+    // cursori allineati ai valori correnti
+    if (!meteo) return;
+    MeteoNatale.VOCI.forEach(v => {
+      const el = document.querySelector(`#meteoVoci input[data-voce="${v.chiave}"]`);
+      if (!el) return;
+      el.value = Math.round(meteo.valori[v.chiave] * 100);
+      $('mo_' + v.chiave).textContent = el.value + '%';
+    });
+  }
+  function salvaMeteo() {
+    // memorizza la scelta
+    try { localStorage.setItem('santasrace.meteo', JSON.stringify(meteo.valori)); } catch (e) { }
+  }
+  $('meteoVoci').addEventListener('input', e => {
+    const el = e.target.closest('input[data-voce]');
+    if (!el || !meteo) return;
+    meteo.imposta({ [el.dataset.voce]: el.value / 100 });
+    $('mo_' + el.dataset.voce).textContent = el.value + '%';
+    salvaMeteo();
+  });
+  $('meteoPreset').addEventListener('click', e => {
+    const b = e.target.closest('button[data-meteo]');
+    if (!b || !meteo) return;
+    meteo.usaPreset(b.dataset.meteo);
+    segnaMeteo(); salvaMeteo();
+  });
+
+  function atmosferaSalvata() {
+    // scelta salvata nel browser, notte se assente
+    let a = 'notte';
+    try { a = localStorage.getItem('santasrace.atmosfera') || 'notte'; } catch (e) { }
+    return a;
+  }
+  function segnaAtmosfera() {
+    // stato dei pulsanti
+    const a = paesaggio ? paesaggio.atmosfera : atmosferaSalvata();
+    document.querySelectorAll('#atmosfere button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.atmosfera === a)));
+  }
+  $('atmosfere').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || !paesaggio) return;
+    paesaggio.impostaAtmosfera(b.dataset.atmosfera);
+    try { localStorage.setItem('santasrace.atmosfera', b.dataset.atmosfera); } catch (err) { }
+    segnaAtmosfera();
+  });
+  segnaAtmosfera();
+
+  function vistaDaDietro(valori) {
+    // offset della camera di inseguimento, salvati nel browser
+    let v = valori;
+    if (!v) { try { v = JSON.parse(localStorage.getItem('santasrace.camera') || 'null'); } catch (e) { v = null; } }
+    v = Object.assign({}, PREDEFINITI_CAMERA, v || {});
+    camere.impostaInseguimento(v.distanza, v.altezza);
+    $('camDist').value = v.distanza; $('camAlt').value = v.altezza;
+    $('vDist').textContent = v.distanza.toFixed(1) + ' m'; $('vAlt').textContent = v.altezza.toFixed(1) + ' m';
+    try { localStorage.setItem('santasrace.camera', JSON.stringify(v)); } catch (e) { }
+  }
+  ['camDist', 'camAlt'].forEach(id => $(id).addEventListener('input', () => {
+    if (camere) vistaDaDietro({ distanza: +$('camDist').value, altezza: +$('camAlt').value });
+  }));
+  $('camPred').addEventListener('click', () => camere && vistaDaDietro(Object.assign({}, PREDEFINITI_CAMERA)));
+
+  function costruisciPannello() {
+    // pannello generato dalle voci descritte in QualitaGrafica
+    const nomi = { auto: 'Automatica', bassa: 'Bassa', media: 'Media', alta: 'Alta', altissima: 'Altissima' };
+    $('livelli').innerHTML = Object.keys(nomi).map(k => `<button data-livello="${k}" aria-pressed="${qualita.config.preset === k}">${nomi[k]}</button>`).join('');
+    const pers = Object.keys(qualita.config.personalizzate).length;
+    $('notaLivello').textContent = (qualita.config.preset === 'auto' ? `Rilevata: ${nomi[qualita.livello]}` : `Livello: ${nomi[qualita.livello]}`) + (pers ? ` · ${pers} valori personalizzati` : '');
+    $('voci').innerHTML = QualitaGrafica.VOCI.map(v => {
+      const att = qualita.valori[v.chiave];
+      const opzioni = v.tipo === 'si_no' ? [[true, 'sì'], [false, 'no']] : v.valori;
+      return `<label>${v.etichetta}${v.riavvio ? ' <span class="riavvio">(al riavvio)</span>' : ''}<select data-chiave="${v.chiave}">` +
+        opzioni.map(([val, testo]) => `<option value='${JSON.stringify(val)}' ${val === att ? 'selected' : ''}>${testo}</option>`).join('') + '</select></label>';
+    }).join('');
+  }
+  $('livelli').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const riavvio = qualita.usaPreset(b.dataset.livello);
+    camere && qualita.cameraCambiata();
+    costruisciPannello();
+    $('notaGrafica').textContent = riavvio ? 'Motore grafico o antialias cambiati: ricarica la pagina per applicarli.' : '';
+  });
+  $('voci').addEventListener('change', e => {
+    const s = e.target.closest('select'); if (!s) return;
+    const riavvio = qualita.imposta(s.dataset.chiave, JSON.parse(s.value));
+    costruisciPannello();
+    $('notaGrafica').textContent = riavvio ? 'Motore grafico o antialias cambiati: ricarica la pagina per applicarli.' : '';
+  });
+  const pannello = () => { $('grafica').hidden = !$('grafica').hidden; if (!$('grafica').hidden) { segnaAudio(); segnaComandi(); } };
+  const statistiche = () => { $('stat').hidden = !$('stat').hidden; };
+  $('chiudiGrafica').addEventListener('click', pannello);
+  $('bGrafica').addEventListener('click', pannello);
+  $('bStat').addEventListener('click', statistiche);
+
+  const tasto = (e, giu) => {
+    // tastiera
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (invitoAperto && giu && !e.repeat && (k === 'enter' || k === 'escape')) { rispondiInvito(k === 'enter'); e.preventDefault(); return; }
+    if (!$('galleria').hidden) {
+      if (!giu) return;
+      const voci = [...$('copertine').querySelectorAll('.copertina')];
+      const i = voci.indexOf(document.activeElement);
+      if (k === 'arrowright' || k === 'arrowdown') voci[(i + 1 + voci.length) % voci.length].focus();
+      else if (k === 'arrowleft' || k === 'arrowup') voci[(i - 1 + voci.length) % voci.length].focus();
+      else if ((k === 'enter' || k === ' ') && i >= 0) scegliPista(voci[i].dataset.pista);
+      else return;
+      e.preventDefault();
+      return;
+    }
+    if (!iniziato) {
+      if (giu && (k === 'enter' || k === ' ') && e.target.tagName !== 'BUTTON') { inizia(); e.preventDefault(); }
+      return;
+    }
+    if (giu && !e.repeat && k === 'h') { schermoLibero(); e.preventDefault(); return; }
+    if (replay && replay.inRiproduzione) {
+      if (!giu || e.repeat) return;
+      if (k === 'p' || k === 'escape') esciReplay();
+      else if (k === ' ' || k === 'k') replay.pausa();
+      else if (k === 'arrowleft') replay.salta(-5);
+      else if (k === 'arrowright') replay.salta(5);
+      else if (k === 'arrowup') impostaVelocitaReplay(VELOCITA_REPLAY[Math.min(3, VELOCITA_REPLAY.indexOf(replay.velocita) + 1)]);
+      else if (k === 'arrowdown') impostaVelocitaReplay(VELOCITA_REPLAY[Math.max(0, VELOCITA_REPLAY.indexOf(replay.velocita) - 1)]);
+      else if (k === 'c') camere.ciclo();
+      else return;
+      e.preventDefault();
+      return;
+    }
+    if (giu && !e.repeat && k === 'p') { entraReplay(); e.preventDefault(); return; }
+    if (k === 'w' || k === 'arrowup') stato.gas = giu;
+    else if (k === 's' || k === 'arrowdown') stato.freno = giu;
+    else if (k === 'a' || k === 'arrowleft') stato.sx = giu;
+    else if (k === 'd' || k === 'arrowright') stato.dx = giu;
+    else if (giu && !e.repeat && k === 'c' && camere) $('cam').textContent = camere.ciclo();
+    else if (giu && !e.repeat && k === 'r') rientro();
+    else if (giu && !e.repeat && k === 'n') nuovaCorsa();
+    else if (giu && !e.repeat && k === 'g') pannello();
+    else if (giu && !e.repeat && k === 'f') statistiche();
+    else if (giu && !e.repeat && k === ' ' && camere) { if (camere._presentazione) intro.chiudi(true); camere.salta(); }
+    else if (giu && !e.repeat && k === 'm' && slitta) slitta.fase === 'spento' ? slitta.accendiMotore() : slitta.spegniMotore();
+    else if (giu && !e.repeat && k === 'l' && slitta) {
+      const m = ['inseguimento', 'scintillio', 'alternate', 'colori', 'respiro', 'fisse', 'spente'];
+      slitta.impostaLucine(m[(m.indexOf(slitta.modoLucine) + 1) % m.length]);
+    } else return;
+    e.preventDefault();
+  };
+  addEventListener('keydown', e => tasto(e, true));
+  addEventListener('keyup', e => tasto(e, false));
+  $('bCam').addEventListener('click', () => { if (camere) $('cam').textContent = camere.ciclo(); });
+  $('bRientro').addEventListener('click', rientro);
+  function zona(id, chiave) {
+    // meta' dello schermo come pedale: piu' dita insieme, il dito che scivola fuori resta valido fino al rilascio
+    const z = $(id), insieme = dita[chiave];
+    const segna = () => { stato[chiave] = insieme.size > 0; z.classList.toggle('attiva', insieme.size > 0); };
+    z.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (!iniziato) return;
+      insieme.add(e.pointerId);
+      try { z.setPointerCapture(e.pointerId); } catch (x) { }
+      segna(); sbloccaMotori();
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => z.addEventListener(ev, e => { if (insieme.delete(e.pointerId)) segna(); }));
+    z.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  const touch = (id, chiave) => {
+    // pulsanti per telefono
+    const b = $(id);
+    const imposta = v => { stato[chiave] = v; b.classList.toggle('attivo', v); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); imposta(true); sbloccaMotori(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => imposta(false)));
+  };
+  touch('tSx', 'sx'); touch('tDx', 'dx'); touch('tGas', 'gas'); touch('tFreno', 'freno');
+  zona('zGas', 'gas'); zona('zFreno', 'freno');
+  tela.addEventListener('pointerdown', () => { if (iniziato && camere && camere._presentazione && !camere._presentazione.sospesa) { intro.chiudi(true); camere.salta(); } });
+
+  avvia().catch(err => { if (generazione) return; mostra(''); $('avvioTesto').textContent = 'Errore: ' + err.message; console.error(err); });
+}
+</script>
+</body>
+</html>
